@@ -15,6 +15,7 @@ import StudentRegistrationForm from '@/components/StudentRegistrationForm';
 import ParentCredentialsCard from '@/components/ParentCredentialsCard';
 import DrillActivityCard from '@/components/DrillActivityCard';
 import AdminAnalytics from '@/components/AdminAnalytics';
+import { getRegisteredStudents, getDemoPaymentLogs, getDemoWhatsAppLogs, getSharedActivities } from '@/lib/demo-store';
 
 // Extended mock data with around 40 records each
 const generateMockStudents = () => {
@@ -37,7 +38,7 @@ const generateMockStudents = () => {
       feePlan: sport === 'Tennis' || sport === 'Swimming' ? 'Monthly - $200' : sport === 'Soccer' ? 'Monthly - $150' : 'Weekly - $40',
       paymentStatus,
       parentContact: `+123456${String(7890 + i).padStart(4, '0')}`,
-      lastPayment: new Date(2024, 0, Math.floor(Math.random() * 30) + 1).toISOString().split('T')[0],
+      lastPayment: subDays(new Date(), (i % 21) + 1).toISOString().split('T')[0],
       group
     });
   }
@@ -53,7 +54,7 @@ const generateMockPaymentLogs = () => {
       studentName: mockStudents[i].name,
       amount: amounts[i % amounts.length],
       status: statuses[i % statuses.length],
-      date: new Date(2024, 0, Math.floor(Math.random() * 30) + 1).toISOString().split('T')[0],
+      date: subDays(new Date(), (i % 21) + 1).toISOString().split('T')[0],
       method: 'Stripe'
     });
   }
@@ -69,7 +70,7 @@ const generateMockWhatsAppLogs = () => {
       studentName: mockStudents[i].name,
       message: messageTypes[i % messageTypes.length],
       status: statuses[i % statuses.length],
-      date: new Date(2024, 0, Math.floor(Math.random() * 30) + 1).toISOString().split('T')[0]
+      date: subDays(new Date(), (i % 21) + 1).toISOString().split('T')[0]
     });
   }
   return logs;
@@ -89,7 +90,7 @@ const generateMockCoachAttendance = () => {
     attendance.push({
       id: i + 1,
       coachName: coach,
-      date: new Date(2024, 0, Math.floor(Math.random() * 30) + 1).toISOString().split('T')[0],
+      date: subDays(new Date(), (i % 21) + 1).toISOString().split('T')[0],
       entryTime: `${String(7 + Math.floor(i / 5)).padStart(2, '0')}:${String(Math.floor(Math.random() * 6) * 10).padStart(2, '0')} AM`,
       entryLocation,
       exitTime: `${String(4 + Math.floor(i / 8)).padStart(2, '0')}:${String(Math.floor(Math.random() * 6) * 10).padStart(2, '0')} PM`,
@@ -194,6 +195,22 @@ const generateMockAttendanceData = () => {
 };
 const mockStudentAttendanceExtended = generateMockAttendanceData();
 const AdminDashboard = () => {
+  const registeredStudents = getRegisteredStudents();
+  const students = [...registeredStudents, ...mockStudents];
+  const paymentLogs = [...getDemoPaymentLogs(), ...mockPaymentLogs];
+  const whatsappLogs = [...getDemoWhatsAppLogs(), ...mockWhatsAppLogs];
+  const sharedDrillActivities = getSharedActivities().map((activity, index) => ({
+    id: -(index + 1),
+    title: activity.title,
+    description: activity.description,
+    image: 'photo-1431576901776-e539bd916ba2',
+    date: activity.date,
+    sport: activity.batch,
+    participants: 12,
+    duration: '45 mins',
+    instructor: 'Coach Mike Wilson'
+  }));
+  const drillActivities = [...sharedDrillActivities, ...mockDrillActivities];
   const [currentView, setCurrentView] = useState('dashboard');
   const [parentCredentials, setParentCredentials] = useState(null);
   const [attendanceView, setAttendanceView] = useState('student');
@@ -280,7 +297,7 @@ const AdminDashboard = () => {
     const presentCount = filteredAttendanceData.filter(r => r.status === 'present').length;
     const absentCount = filteredAttendanceData.filter(r => r.status === 'absent').length;
     const lateCount = filteredAttendanceData.filter(r => r.status === 'late').length;
-    const finalY = (pdf as any).lastAutoTable.finalY + 10;
+    const finalY = ((pdf as jsPDF & { lastAutoTable?: { finalY: number } }).lastAutoTable?.finalY ?? 20) + 10;
     pdf.text('Summary:', 20, finalY);
     pdf.text(`Total Records: ${totalRecords}`, 20, finalY + 10);
     pdf.text(`Present: ${presentCount}`, 20, finalY + 20);
@@ -321,13 +338,13 @@ const AdminDashboard = () => {
     pdf.text('Payment Summary', 20, 40);
 
     // Calculate totals
-    const totalPayments = mockPaymentLogs.length;
-    const paidCount = mockPaymentLogs.filter(log => log.status === 'paid').length;
-    const notPaidCount = mockPaymentLogs.filter(log => log.status === 'not_paid').length;
-    const upcomingCount = mockPaymentLogs.filter(log => log.status === 'upcoming').length;
+    const totalPayments = paymentLogs.length;
+    const paidCount = paymentLogs.filter(log => log.status === 'paid').length;
+    const notPaidCount = paymentLogs.filter(log => log.status === 'not_paid').length;
+    const upcomingCount = paymentLogs.filter(log => log.status === 'upcoming').length;
 
     // Calculate total revenue
-    const totalRevenue = mockPaymentLogs.filter(log => log.status === 'paid').reduce((sum, log) => sum + parseInt(log.amount.replace('$', '')), 0);
+    const totalRevenue = paymentLogs.filter(log => log.status === 'paid').reduce((sum, log) => sum + parseInt(log.amount.replace('$', '')), 0);
     pdf.setFontSize(10);
     pdf.setFont('helvetica', 'normal');
     pdf.text(`Total Payments: ${totalPayments}`, 20, 50);
@@ -337,7 +354,7 @@ const AdminDashboard = () => {
     pdf.text(`Total Revenue: $${totalRevenue.toLocaleString()}`, 20, 78);
 
     // Prepare data for detailed table
-    const tableData = mockPaymentLogs.map(log => [log.studentName, log.amount, log.status.charAt(0).toUpperCase() + log.status.slice(1).replace('_', ' '), format(new Date(log.date), 'MMM dd, yyyy'), log.method]);
+    const tableData = paymentLogs.map(log => [log.studentName, log.amount, log.status.charAt(0).toUpperCase() + log.status.slice(1).replace('_', ' '), format(new Date(log.date), 'MMM dd, yyyy'), log.method]);
 
     // Add detailed payments table
     autoTable(pdf, {
@@ -500,9 +517,9 @@ const AdminDashboard = () => {
               </CardHeader>
               <CardContent className="space-y-3 px-3 sm:px-6">
                 <div className="text-xs text-gray-500 mb-3">
-                  Showing 10 of {mockStudents.length} students
+                  Showing 10 of {students.length} students
                 </div>
-                {mockStudents.slice(0, 10).map(student => <Card key={student.id} className="p-3 border border-gray-200 shadow-sm">
+                {students.slice(0, 10).map(student => <Card key={student.id} className="p-3 border border-gray-200 shadow-sm">
                     <div className="flex justify-between items-start mb-3">
                       <h3 className="font-semibold text-gray-900 text-sm pr-2">{student.name}</h3>
                       {getPaymentStatusBadge(student.paymentStatus)}
@@ -553,9 +570,9 @@ const AdminDashboard = () => {
               </CardHeader>
               <CardContent className="space-y-3 px-3 sm:px-6">
                 <div className="text-xs text-gray-500 mb-3">
-                  Showing 10 of {mockPaymentLogs.length} payment records
+                  Showing 10 of {paymentLogs.length} payment records
                 </div>
-                {mockPaymentLogs.slice(0, 10).map(log => <Card key={log.id} className="p-3 border border-gray-200 shadow-sm">
+                {paymentLogs.slice(0, 10).map(log => <Card key={log.id} className="p-3 border border-gray-200 shadow-sm">
                     <div className="flex justify-between items-start mb-3">
                       <h3 className="font-semibold text-gray-900 text-sm pr-2">{log.studentName}</h3>
                       {getPaymentStatusBadge(log.status)}
@@ -591,7 +608,7 @@ const AdminDashboard = () => {
               </CardHeader>
               <CardContent className="space-y-3 px-3 sm:px-6">
                 
-                {mockWhatsAppLogs.slice(0, 10).map(log => <Card key={log.id} className="p-3 border border-gray-200 shadow-sm">
+                {whatsappLogs.slice(0, 10).map(log => <Card key={log.id} className="p-3 border border-gray-200 shadow-sm">
                     <div className="flex justify-between items-start mb-3">
                       <h3 className="font-semibold text-gray-900 text-sm pr-2">{log.studentName}</h3>
                       <Badge variant={log.status === 'delivered' ? 'default' : 'secondary'} className="text-xs">
@@ -693,10 +710,10 @@ const AdminDashboard = () => {
                 {showDrillHistory ? <div className="space-y-3">
                     <div className="flex items-center justify-between">
                       <h3 className="text-sm font-medium text-gray-900">Recent Drill Activities</h3>
-                      <span className="text-xs text-gray-500">({mockDrillActivities.length} activities)</span>
+                      <span className="text-xs text-gray-500">({drillActivities.length} activities)</span>
                     </div>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                      {mockDrillActivities.map(activity => <DrillActivityCard key={activity.id} activity={activity} />)}
+                      {drillActivities.map(activity => <DrillActivityCard key={activity.id} activity={activity} />)}
                     </div>
                   </div> : <>
                     {attendanceView === 'student' ? <>

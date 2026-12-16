@@ -7,6 +7,7 @@ import { useNavigate } from 'react-router-dom';
 import { useToast } from '@/hooks/use-toast';
 import { Shield, User, Users } from 'lucide-react';
 import PWAInstallPrompt from '@/components/PWAInstallPrompt';
+import { findRegisteredParent, setActiveParentStudent } from '@/lib/demo-store';
 
 const Index = () => {
   const [selectedRole, setSelectedRole] = useState<'admin' | 'coach' | 'parent' | null>(null);
@@ -82,6 +83,11 @@ const Index = () => {
         title: "Login Successful",
         description: `Welcome back, ${username}!`,
       });
+
+      if (selectedRole === 'parent') {
+        const registeredParent = findRegisteredParent(username, password);
+        setActiveParentStudent(registeredParent?.id || '');
+      }
 
       // Redirect based on user type
       if (selectedRole === 'admin') {

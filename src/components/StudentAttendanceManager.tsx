@@ -5,12 +5,14 @@ import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Users, Edit3, Filter, Send } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
+import { getRegisteredStudents, saveAttendanceSubmission } from '@/lib/demo-store';
 
 interface Student {
   id: string;
   name: string;
   rollNumber: string;
   batch: string;
+  sport?: string;
   status: 'present' | 'absent';
 }
 
@@ -18,7 +20,15 @@ const StudentAttendanceManager = () => {
   const [selectedBatch, setSelectedBatch] = useState<string>('all');
   const { toast } = useToast();
   
-  const [students, setStudents] = useState<Student[]>([
+  const [students, setStudents] = useState<Student[]>(() => [
+    ...getRegisteredStudents().map(student => ({
+      id: student.id,
+      name: student.name,
+      rollNumber: student.rollNumber,
+      batch: student.batch,
+      sport: student.sport,
+      status: 'present' as const
+    })),
     {
       id: '1',
       name: 'John Smith',
@@ -82,10 +92,10 @@ const StudentAttendanceManager = () => {
       presentStudents: filteredStudents.filter(s => s.status === 'present').length,
       absentStudents: filteredStudents.filter(s => s.status === 'absent').length,
       attendanceDetails: filteredStudents.map(student => ({
-        id: student.id,
-        name: student.name,
+        studentName: student.name,
         rollNumber: student.rollNumber,
         batch: student.batch,
+        sport: student.sport ?? 'Multi-sport',
         status: student.status
       }))
     };
@@ -102,9 +112,10 @@ const StudentAttendanceManager = () => {
     console.log('Full attendance submission data:', attendanceData);
     console.log('==============================');
 
+    saveAttendanceSubmission(attendanceData.attendanceDetails);
     toast({
       title: "Attendance Submitted",
-      description: "Student attendance has been successfully submitted"
+      description: `${attendanceData.presentStudents} present · ${attendanceData.absentStudents} absent saved for parents`
     });
   };
 

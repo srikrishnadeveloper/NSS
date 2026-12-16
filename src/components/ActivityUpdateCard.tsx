@@ -8,6 +8,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Badge } from '@/components/ui/badge';
 import { Camera, Upload, X, Eye, Calendar, Image as ImageIcon, Plus } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
+import { getSharedActivities, shareActivity } from '@/lib/demo-store';
 
 interface Activity {
   id: string;
@@ -19,6 +20,8 @@ interface Activity {
   status: 'draft' | 'shared';
 }
 
+const daysAgo = (days: number) => new Date(Date.now() - days * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+
 const ActivityUpdateCard = () => {
   const [selectedBatch, setSelectedBatch] = useState<string>('');
   const [activityTitle, setActivityTitle] = useState<string>('');
@@ -28,23 +31,27 @@ const ActivityUpdateCard = () => {
   const [showForm, setShowForm] = useState(false);
   const { toast } = useToast();
   
-  const [recentActivities] = useState<Activity[]>([{
-    id: '1',
-    title: 'Football Training Session',
-    description: 'Focused on dribbling and passing techniques',
-    batch: 'Morning Batch A',
-    date: '2024-06-07',
-    photos: ['photo1.jpg', 'photo2.jpg'],
-    status: 'shared'
-  }, {
-    id: '2',
-    title: 'Basketball Practice',
-    description: 'Free throw practice and team coordination',
-    batch: 'Evening Batch B',
-    date: '2024-06-06',
-    photos: ['photo3.jpg'],
-    status: 'draft'
-  }]);
+  const [recentActivities, setRecentActivities] = useState<Activity[]>(() => [
+    ...getSharedActivities(),
+    {
+      id: '1',
+      title: 'Football Training Session',
+      description: 'Focused on dribbling and passing techniques',
+      batch: 'Morning Batch A',
+      date: daysAgo(2),
+      photos: ['photo1.jpg', 'photo2.jpg'],
+      status: 'shared'
+    },
+    {
+      id: '2',
+      title: 'Basketball Practice',
+      description: 'Free throw practice and team coordination',
+      batch: 'Evening Batch B',
+      date: daysAgo(3),
+      photos: ['photo3.jpg'],
+      status: 'draft'
+    }
+  ]);
 
   const batches = ['Morning Batch A', 'Evening Batch B', 'Weekend Batch C'];
 
@@ -157,6 +164,13 @@ const ActivityUpdateCard = () => {
     setIsSubmitting(true);
     
     setTimeout(() => {
+      const shared = shareActivity({
+        title: activityTitle,
+        description: activityDescription,
+        batch: selectedBatch,
+        photos: selectedPhotos.map(photo => photo.name)
+      });
+      setRecentActivities(previous => [shared, ...previous]);
       console.log('Activity shared successfully');
       toast({
         title: "Activity Shared Successfully",

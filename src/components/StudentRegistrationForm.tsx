@@ -12,6 +12,7 @@ import { useToast } from '@/hooks/use-toast';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
+import { registerStudent } from '@/lib/demo-store';
 
 interface StudentRegistrationFormProps {
   onBack: () => void;
@@ -64,6 +65,13 @@ const StudentRegistrationForm = ({ onBack, onSuccess }: StudentRegistrationFormP
 
   const onSubmit = (data: FormData) => {
     const credentials = generateCredentials();
+    registerStudent({
+      studentName: data.studentName!,
+      parentNumber: data.parentNumber!,
+      interestedGame: data.interestedGame!,
+      groupBatch: data.groupBatch!,
+      schoolName: data.schoolName!
+    }, credentials);
     
     console.log('=== STUDENT REGISTRATION ===');
     console.log('Student Name:', data.studentName);
