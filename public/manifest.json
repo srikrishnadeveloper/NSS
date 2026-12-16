@@ -1,8 +1,8 @@
 
 {
-  "name": "Sports School Login Hub",
-  "short_name": "Sports Hub",
-  "description": "A comprehensive login hub for sports school management",
+  "name": "National Sports School Portal",
+  "short_name": "NSS Portal",
+  "description": "A role-based management portal for sports school students, coaches, parents and administrators",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#ffffff",
@@ -56,7 +56,7 @@
       "sizes": "1280x720",
       "type": "image/png",
       "form_factor": "wide",
-      "label": "Sports School Login Interface"
+      "label": "National Sports School Portal dashboard"
     }
   ],
   "prefer_related_applications": false,
