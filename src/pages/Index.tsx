@@ -114,7 +114,7 @@ const Index = () => {
               attendance, fees, parent updates and performance evidence.
             </p>
 
-            <div className="mt-9 grid max-w-2xl grid-cols-1 gap-3 sm:grid-cols-3">
+            <div className="nss-proof-grid mt-9 grid max-w-2xl grid-cols-1 gap-3 sm:grid-cols-3">
               <div className="nss-stat-card">
                 <ClipboardCheck className="h-5 w-5 text-red-300" />
                 <strong>attendance</strong>

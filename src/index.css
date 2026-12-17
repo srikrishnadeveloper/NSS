@@ -448,3 +448,24 @@
 @media (prefers-reduced-motion: reduce) {
   .nss-role-card { transition: none; }
 }
+
+@media (max-width: 639px) {
+  .nss-proof-grid {
+    display: flex !important;
+    max-width: calc(100vw - 2.5rem) !important;
+    overflow-x: auto;
+    padding-bottom: 0.35rem;
+    scroll-snap-type: x proximity;
+  }
+
+  .nss-proof-grid .nss-stat-card {
+    min-width: 11.5rem;
+    min-height: 6.9rem;
+    padding: 0.85rem;
+    scroll-snap-align: start;
+  }
+
+  .nss-proof-grid .nss-stat-card strong {
+    margin-top: 0.55rem;
+  }
+}
