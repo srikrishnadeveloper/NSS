@@ -288,7 +288,10 @@
 
 .nss-submit:active:not(:disabled) { transform: translateY(0); }
 .nss-submit:disabled {
-  opacity: 0.52;
+  background: #cbd5e1 !important;
+  color: #475569 !important;
+  cursor: not-allowed;
+  opacity: 1;
   box-shadow: none;
 }
 
