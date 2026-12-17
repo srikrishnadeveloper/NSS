@@ -24,7 +24,7 @@ const PWAInstallPrompt = () => {
       // Check if running in standalone mode (PWA is installed)
       const isStandalone = window.matchMedia('(display-mode: standalone)').matches;
       // Check if running as PWA on mobile
-      const isInWebAppiOS = (window.navigator as any).standalone === true;
+      const isInWebAppiOS = (window.navigator as Navigator & { standalone?: boolean }).standalone === true;
       
       return isStandalone || isInWebAppiOS;
     };

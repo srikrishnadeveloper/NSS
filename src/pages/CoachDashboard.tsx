@@ -3,10 +3,11 @@ import React from 'react';
 import CoachAttendanceCard from '@/components/CoachAttendanceCard';
 import StudentAttendanceManager from '@/components/StudentAttendanceManager';
 import ActivityUpdateCard from '@/components/ActivityUpdateCard';
+import { Clock3, MapPin, Radio } from 'lucide-react';
 
 const CoachDashboard = () => {
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="nss-ops min-h-screen">
       {/* Mobile App Header */}
       <div className="sticky top-0 z-50 bg-white shadow-sm border-b border-gray-200 px-4 py-4">
         <div className="flex items-center justify-between">
@@ -16,12 +17,30 @@ const CoachDashboard = () => {
         </div>
       </div>
 
-      <div className="px-4 py-6 max-w-md mx-auto">
+      <div className="px-4 py-6 max-w-md lg:max-w-6xl mx-auto">
         {/* Main Content Stack */}
-        <div className="space-y-6">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-[0.78fr_1.05fr_1fr] lg:items-start">
           {/* Coach Attendance - Simplified */}
-          <div className="w-full">
+          <div className="w-full space-y-4">
             <CoachAttendanceCard />
+            <div className="bg-card shadow-sm border border-border rounded-lg p-5">
+              <p className="nss-kicker">session lane</p>
+              <h2 className="mt-2 text-xl font-bold text-foreground">Morning training control</h2>
+              <div className="mt-5 space-y-4 text-sm">
+                <div className="flex items-center gap-3 text-muted-foreground">
+                  <Clock3 className="h-4 w-4 text-cyan-300" />
+                  <span>06:45–08:30 · batch gates close after warmup</span>
+                </div>
+                <div className="flex items-center gap-3 text-muted-foreground">
+                  <MapPin className="h-4 w-4 text-red-300" />
+                  <span>Main turf check-in with optional GPS proof</span>
+                </div>
+                <div className="flex items-center gap-3 text-muted-foreground">
+                  <Radio className="h-4 w-4 text-emerald-300" />
+                  <span>Submitted attendance is shared into the parent console</span>
+                </div>
+              </div>
+            </div>
           </div>
 
           {/* Student Management */}

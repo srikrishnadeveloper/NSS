@@ -453,6 +453,11 @@ const AdminDashboard = () => {
     setCurrentView('dashboard');
     setParentCredentials(null);
   };
+  const dashboardPaidCount = paymentLogs.filter(log => log.status === 'paid').length;
+  const collectionRate = paymentLogs.length ? Math.round((dashboardPaidCount / paymentLogs.length) * 100) : 0;
+  const deliveredMessages = whatsappLogs.filter(log => log.status === 'delivered').length;
+  const liveSports = new Set(students.map(student => student.sport).filter(Boolean)).size;
+
   if (currentView === 'registration') {
     return <StudentRegistrationForm onBack={handleBackToDashboard} onSuccess={handleRegistrationSuccess} />;
   }
@@ -462,8 +467,8 @@ const AdminDashboard = () => {
   if (currentView === 'analytics') {
     return <AdminAnalytics onBack={handleBackToDashboard} />;
   }
-  return <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100">
-      <div className="container mx-auto px-3 py-4 max-w-md sm:max-w-2xl md:max-4xl lg:max-w-6xl">
+  return <div className="nss-ops min-h-screen">
+      <div className="container mx-auto px-3 py-4 max-w-md sm:max-w-2xl md:max-w-4xl lg:max-w-6xl">
         {/* Header */}
         <div className="flex items-center justify-between mb-4 px-1">
           <div className="flex items-center space-x-2">
@@ -476,6 +481,29 @@ const AdminDashboard = () => {
               <BarChart3 className="h-4 w-4" />
               <span>View Analytics</span>
             </Button>
+          </div>
+        </div>
+
+        <div className="nss-metric-grid" aria-label="School operations summary">
+          <div className="nss-metric">
+            <small>athletes</small>
+            <strong>{students.length}</strong>
+            <span>{liveSports} active sports programs</span>
+          </div>
+          <div className="nss-metric">
+            <small>collection</small>
+            <strong>{collectionRate}%</strong>
+            <span>{dashboardPaidCount} of {paymentLogs.length} payment records paid</span>
+          </div>
+          <div className="nss-metric">
+            <small>messages</small>
+            <strong>{deliveredMessages}</strong>
+            <span>WhatsApp updates delivered</span>
+          </div>
+          <div className="nss-metric">
+            <small>training proof</small>
+            <strong>{drillActivities.length}</strong>
+            <span>coach activity posts in the feed</span>
           </div>
         </div>
 

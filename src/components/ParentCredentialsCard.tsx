@@ -24,7 +24,7 @@ const ParentCredentialsCard = ({ credentials, onBack }: ParentCredentialsCardPro
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100 p-4">
+    <div className="nss-ops min-h-screen p-4">
       <div className="max-w-md mx-auto">
         <div className="flex items-center mb-6">
           <Button variant="ghost" size="sm" onClick={onBack} className="mr-3">

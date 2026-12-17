@@ -191,7 +191,7 @@ const AdminAnalytics = ({ onBack }: AdminAnalyticsProps) => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100">
+    <div className="nss-ops min-h-screen">
       <div className="container mx-auto px-3 py-4 max-w-7xl">
         {/* Header */}
         <div className="flex items-center justify-between mb-6">
@@ -331,7 +331,10 @@ const AdminAnalytics = ({ onBack }: AdminAnalyticsProps) => {
                           outerRadius={120}
                           paddingAngle={5}
                           dataKey="revenue"
-                          label={(entry: any) => `${entry.sport}: $${entry.revenue}`}
+                          label={(entry: unknown) => {
+                            const item = entry as { sport: string; revenue: number };
+                            return `${item.sport}: $${item.revenue}`;
+                          }}
                         >
                           {sportDistribution.map((entry, index) => (
                             <Cell key={`cell-${index}`} fill={entry.color} />

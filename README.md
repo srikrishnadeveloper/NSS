@@ -1,6 +1,6 @@
 # NSS — National Sports School Management Application
 
-A management application for a national sports school: manage students, staff, sports, and schedules from a single web app.
+An operations-center application for a national sports school: manage students, staff, sports, schedules, fees, attendance evidence and parent communication from one responsive web app. The interface uses a matchday operations visual system rather than the default scaffold theme.
 
 ## Stack
 
@@ -12,11 +12,20 @@ Built with **Lovable** — React + TypeScript + Vite, styled with Tailwind CSS a
 npm install
 npm run dev      # dev server
 npm run build    # production build
+npm run lint     # eslint; currently exits clean with template fast-refresh warnings only
+npx tsc --noEmit -p tsconfig.app.json  # strict TypeScript check
 ```
 
 ## Development
 
 This project was scaffolded with [Lovable](https://lovable.dev) and can be edited either in the Lovable editor or locally in any IDE. If you work locally, you need Node.js and npm installed.
+
+## Operations workflow
+
+- **Matchday access console:** role-first administrator, coach and parent entry with explicit demo-access guidance.
+- **Admin command deck:** live roster, fee-collection, message-delivery and training-proof metrics above student, payment, WhatsApp and attendance ledgers.
+- **Coach session lane:** check-in context, batch attendance submission and publishable activity updates in a responsive desktop/mobile control layout.
+- **Parent console:** the same registered child appears with attendance, pending fees, coach details and shared activity updates.
 
 ## Demo continuity layer
 

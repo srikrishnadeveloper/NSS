@@ -90,7 +90,7 @@ const StudentRegistrationForm = ({ onBack, onSuccess }: StudentRegistrationFormP
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-background to-muted/20 p-4">
+    <div className="nss-ops min-h-screen p-4">
       <div className="max-w-2xl mx-auto">
         <div className="flex items-center mb-6">
           <Button variant="ghost" size="sm" onClick={onBack} className="mr-3">
