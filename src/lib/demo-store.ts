@@ -14,7 +14,7 @@ export interface DemoStudent {
   group: string;
   batch: string;
   parentContact: string;
-  paymentStatus: 'upcoming';
+  paymentStatus: 'paid' | 'not_paid' | 'upcoming';
   feePlan: string;
   username: string;
   password: string;
@@ -26,7 +26,7 @@ export interface DemoPaymentLog {
   id: string;
   studentName: string;
   amount: string;
-  status: 'upcoming';
+  status: 'paid' | 'not_paid' | 'upcoming';
   date: string;
   method: string;
 }
@@ -158,6 +158,48 @@ export function registerStudent(input: StudentRegistrationInput, credentials: { 
   };
   write(WHATSAPP_KEY, [whatsapp, ...getDemoWhatsAppLogs()]);
   return student;
+}
+
+export function markStudentPaymentPaid(studentName: string, method = 'Demo UPI payment') {
+  const payments = getDemoPaymentLogs();
+  const index = payments.findIndex(row => row.studentName === studentName && row.status !== 'paid');
+  const today = new Date().toISOString().slice(0, 10);
+
+  if (index === -1) {
+    if (payments.some(row => row.studentName === studentName)) return null;
+    const created: DemoPaymentLog = {
+      id: `pay-demo-${Date.now().toString(36)}`,
+      studentName,
+      amount: '$150',
+      status: 'paid',
+      method,
+      date: today,
+    };
+    write(PAYMENTS_KEY, [created, ...payments]);
+    syncStudentPaymentStatus(studentName);
+    return created;
+  }
+
+  const updated: DemoPaymentLog = {
+    ...payments[index],
+    status: 'paid',
+    method,
+    date: today,
+  };
+  const next = [...payments];
+  next[index] = updated;
+  write(PAYMENTS_KEY, next);
+  syncStudentPaymentStatus(studentName);
+  return updated;
+}
+
+function syncStudentPaymentStatus(studentName: string) {
+  const students = getRegisteredStudents();
+  const index = students.findIndex(student => student.name === studentName);
+  if (index === -1) return;
+  const next = [...students];
+  next[index] = { ...next[index], paymentStatus: 'paid' };
+  write(STUDENTS_KEY, next);
 }
 
 export function findRegisteredParent(username: string, password: string) {

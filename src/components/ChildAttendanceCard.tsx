@@ -2,6 +2,7 @@
 import React from 'react';
 import { Calendar, CheckCircle, XCircle, Clock } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
+import { format } from 'date-fns';
 
 interface AttendanceRecord {
   id: string;
@@ -18,6 +19,8 @@ interface ChildAttendanceCardProps {
 }
 
 const ChildAttendanceCard = ({ childName, rollNumber, attendanceRecords }: ChildAttendanceCardProps) => {
+  const formatAttendanceDate = (date: string) => format(new Date(`${date}T12:00:00`), 'EEE, d MMM');
+
   const getStatusIcon = (status: string) => {
     switch (status) {
       case 'present':
@@ -45,16 +48,8 @@ const ChildAttendanceCard = ({ childName, rollNumber, attendanceRecords }: Child
   };
 
   const presentCount = attendanceRecords.filter(record => record.status === 'present').length;
-  const attendancePercentage = attendanceRecords.length > 0 ? 
-    Math.round((presentCount / attendanceRecords.length) * 100) : 0;
-
-  console.log('=== CHILD ATTENDANCE CARD ===');
-  console.log('Child:', childName, '| Roll Number:', rollNumber);
-  console.log('Total Records:', attendanceRecords.length);
-  console.log('Present Days:', presentCount);
-  console.log('Attendance Percentage:', attendancePercentage + '%');
-  console.log('Recent Records:', attendanceRecords.slice(0, 3));
-  console.log('============================');
+  const hasAttendanceRecords = attendanceRecords.length > 0;
+  const attendancePercentage = hasAttendanceRecords ? Math.round((presentCount / attendanceRecords.length) * 100) : null;
 
   return (
     <div className="bg-card shadow-sm border border-border rounded-lg overflow-hidden">
@@ -68,28 +63,34 @@ const ChildAttendanceCard = ({ childName, rollNumber, attendanceRecords }: Child
             </div>
           </div>
           <div className="text-right">
-            <div className="text-2xl font-bold text-primary">{attendancePercentage}%</div>
-            <div className="text-sm text-muted-foreground">Attendance Rate</div>
+            <div className="text-2xl font-bold text-primary">{attendancePercentage === null ? '—' : `${attendancePercentage}%`}</div>
+            <div className="text-sm text-muted-foreground">Attendance rate</div>
           </div>
         </div>
       </div>
 
       <div className="px-5 py-5">
         <h4 className="font-semibold text-foreground mb-4">Recent Attendance</h4>
-        <div className="space-y-3">
-          {attendanceRecords.slice(0, 5).map((record) => (
-            <div key={record.id} className="flex items-center justify-between p-3 bg-secondary rounded-lg">
-              <div className="flex items-center gap-3">
-                {getStatusIcon(record.status)}
-                <div>
-                  <div className="font-medium text-foreground">{record.date}</div>
-                  <div className="text-sm text-muted-foreground">{record.sport} - Coach {record.coach}</div>
+        {hasAttendanceRecords ? (
+          <div className="space-y-3">
+            {attendanceRecords.slice(0, 5).map((record) => (
+              <div key={record.id} className="flex items-center justify-between gap-3 rounded-lg bg-secondary p-3">
+                <div className="flex items-center gap-3">
+                  {getStatusIcon(record.status)}
+                  <div>
+                    <div className="font-medium text-foreground">{formatAttendanceDate(record.date)}</div>
+                    <div className="text-sm text-muted-foreground">{record.sport} · Coach {record.coach}</div>
+                  </div>
                 </div>
+                {getStatusBadge(record.status)}
               </div>
-              {getStatusBadge(record.status)}
-            </div>
-          ))}
-        </div>
+            ))}
+          </div>
+        ) : (
+          <div className="rounded-lg border border-dashed border-border bg-secondary/60 p-4 text-sm leading-6 text-muted-foreground">
+            No attendance has been submitted for {childName} yet. When the coach submits the next session, it will appear here automatically.
+          </div>
+        )}
       </div>
     </div>
   );

@@ -1,9 +1,7 @@
-
 import React, { useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Users, Edit3, Filter, Send } from 'lucide-react';
+import { Filter, Send } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { getRegisteredStudents, saveAttendanceSubmission } from '@/lib/demo-store';
 
@@ -13,13 +11,19 @@ interface Student {
   rollNumber: string;
   batch: string;
   sport?: string;
-  status: 'present' | 'absent';
+  status: 'present' | 'absent' | 'late';
 }
+
+const statusOptions = [
+  { id: 'present', label: 'Present' },
+  { id: 'late', label: 'Late' },
+  { id: 'absent', label: 'Absent' },
+] as const;
 
 const StudentAttendanceManager = () => {
   const [selectedBatch, setSelectedBatch] = useState<string>('all');
   const { toast } = useToast();
-  
+
   const [students, setStudents] = useState<Student[]>(() => [
     ...getRegisteredStudents().map(student => ({
       id: student.id,
@@ -46,7 +50,7 @@ const StudentAttendanceManager = () => {
       name: 'Michael Brown',
       rollNumber: 'S003',
       batch: 'Morning Batch A',
-      status: 'present'
+      status: 'late'
     }, {
       id: '4',
       name: 'Sarah Davis',
@@ -64,120 +68,56 @@ const StudentAttendanceManager = () => {
 
   const batches = ['Morning Batch A', 'Evening Batch B', 'Weekend Batch C'];
   const filteredStudents = selectedBatch === 'all' ? students : students.filter(student => student.batch === selectedBatch);
+  const presentCount = filteredStudents.filter(student => student.status === 'present').length;
+  const lateCount = filteredStudents.filter(student => student.status === 'late').length;
+  const absentCount = filteredStudents.filter(student => student.status === 'absent').length;
 
-  const toggleStudentStatus = (studentId: string) => {
-    console.log('Toggling student status for student ID:', studentId);
-    
-    setStudents(prev => prev.map(student => {
-      if (student.id === studentId) {
-        const newStatus: 'present' | 'absent' = student.status === 'present' ? 'absent' : 'present';
-        console.log(`Student ${student.name} (${student.rollNumber}) status changed from ${student.status} to ${newStatus}`);
-        return { ...student, status: newStatus };
-      }
-      return student;
-    }));
-  };
-
-  const handleBatchChange = (batch: string) => {
-    console.log('Batch filter changed to:', batch);
-    setSelectedBatch(batch);
+  const updateStudentStatus = (studentId: string, status: Student['status']) => {
+    setStudents(previous => previous.map(student => (
+      student.id === studentId ? { ...student, status } : student
+    )));
   };
 
   const handleSubmitAttendance = () => {
-    const timestamp = new Date();
-    const attendanceData = {
-      submissionTime: timestamp.toISOString(),
-      batch: selectedBatch,
-      totalStudents: filteredStudents.length,
-      presentStudents: filteredStudents.filter(s => s.status === 'present').length,
-      absentStudents: filteredStudents.filter(s => s.status === 'absent').length,
-      attendanceDetails: filteredStudents.map(student => ({
-        studentName: student.name,
-        rollNumber: student.rollNumber,
-        batch: student.batch,
-        sport: student.sport ?? 'Multi-sport',
-        status: student.status
-      }))
-    };
+    const attendanceDetails = filteredStudents.map(student => ({
+      studentName: student.name,
+      rollNumber: student.rollNumber,
+      batch: student.batch,
+      sport: student.sport ?? 'Multi-sport',
+      status: student.status
+    }));
 
-    console.log('=== ATTENDANCE SUBMISSION ===');
-    console.log('Submission timestamp:', timestamp.toISOString());
-    console.log('Selected batch filter:', selectedBatch);
-    console.log('Attendance summary:', {
-      totalStudents: attendanceData.totalStudents,
-      presentStudents: attendanceData.presentStudents,
-      absentStudents: attendanceData.absentStudents
-    });
-    console.log('Detailed attendance data:', attendanceData.attendanceDetails);
-    console.log('Full attendance submission data:', attendanceData);
-    console.log('==============================');
-
-    saveAttendanceSubmission(attendanceData.attendanceDetails);
+    saveAttendanceSubmission(attendanceDetails);
     toast({
-      title: "Attendance Submitted",
-      description: `${attendanceData.presentStudents} present · ${attendanceData.absentStudents} absent saved for parents`
+      title: 'Attendance submitted',
+      description: `${presentCount} present · ${lateCount} late · ${absentCount} absent saved for parents`
     });
-  };
-
-  const getStatusButton = (status: string, onClick: () => void) => {
-    switch (status) {
-      case 'present':
-        return (
-          <Button 
-            onClick={onClick}
-            className="bg-primary text-primary-foreground hover:bg-primary/90 px-3 py-1 rounded-lg font-medium h-8"
-          >
-            Present
-          </Button>
-        );
-      case 'absent':
-        return (
-          <Button 
-            onClick={onClick}
-            variant="destructive"
-            className="px-3 py-1 rounded-lg font-medium h-8"
-          >
-            Absent
-          </Button>
-        );
-      default:
-        return (
-          <Button 
-            onClick={onClick}
-            variant="secondary"
-            className="px-3 py-1 rounded-lg font-medium h-8"
-          >
-            Unknown
-          </Button>
-        );
-    }
   };
 
   return (
-    <div className="bg-card shadow-sm border border-border overflow-hidden rounded-sm">
-      {/* Header */}
-      <div className="px-5 py-4 border-b border-border">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div>
-              <h3 className="text-lg font-bold text-foreground">Student Attendance</h3>
-            </div>
+    <div className="overflow-hidden rounded-lg border border-border bg-card shadow-sm">
+      <div className="border-b border-border px-5 py-4">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h3 className="text-lg font-bold text-foreground">Student attendance</h3>
+            <p className="mt-1 text-sm text-muted-foreground">Mark each learner, then submit once for parents.</p>
+          </div>
+          <div className="rounded-full bg-secondary px-3 py-1.5 text-xs font-medium text-muted-foreground">
+            {presentCount} present · {lateCount} late · {absentCount} absent
           </div>
         </div>
       </div>
-      
-      {/* Content */}
-      <div className="px-5 py-5 space-y-5">
-        {/* Batch Filter */}
-        <div className="bg-secondary p-4 rounded-none">
+
+      <div className="space-y-5 px-5 py-5">
+        <div className="rounded-lg bg-secondary p-3">
           <div className="flex items-center gap-3">
-            <Filter className="h-5 w-5 text-muted-foreground" />
-            <Select value={selectedBatch} onValueChange={handleBatchChange}>
-              <SelectTrigger className="flex-1 h-12 rounded-lg border-border bg-card">
+            <Filter className="h-5 w-5 flex-none text-muted-foreground" />
+            <Select value={selectedBatch} onValueChange={setSelectedBatch}>
+              <SelectTrigger className="h-11 flex-1 rounded-lg border-border bg-card" aria-label="Filter by batch">
                 <SelectValue placeholder="Filter by batch" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">All Batches</SelectItem>
+                <SelectItem value="all">All batches</SelectItem>
                 {batches.map(batch => (
                   <SelectItem key={batch} value={batch}>
                     {batch}
@@ -188,37 +128,55 @@ const StudentAttendanceManager = () => {
           </div>
         </div>
 
-        {/* Students List */}
         <div className="space-y-3">
           {filteredStudents.map(student => (
-            <div key={student.id} className="bg-secondary p-4 border border-border rounded-none">
-              <div className="flex items-center justify-between">
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-4">
-                    <div className="flex-1 min-w-0">
-                      <div className="font-bold text-foreground text-base truncate">{student.name}</div>
-                      <div className="text-sm text-muted-foreground truncate font-medium">{student.batch}</div>
-                    </div>
-                  </div>
+            <div key={student.id} className="rounded-lg border border-border bg-secondary p-4">
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <div className="min-w-0 flex-1">
+                  <div className="truncate text-base font-bold text-foreground">{student.name}</div>
+                  <div className="mt-0.5 truncate text-sm font-medium text-muted-foreground">{student.rollNumber} · {student.batch}</div>
                 </div>
-                
-                <div className="flex items-center gap-3 ml-4">
-                  {getStatusButton(student.status, () => toggleStudentStatus(student.id))}
+
+                <div className="grid grid-cols-3 gap-1 rounded-lg bg-white p-1" role="group" aria-label={`Attendance for ${student.name}`}>
+                  {statusOptions.map(option => {
+                    const selected = student.status === option.id;
+                    return (
+                      <button
+                        key={option.id}
+                        type="button"
+                        aria-pressed={selected}
+                        onClick={() => updateStudentStatus(student.id, option.id)}
+                        className={`h-8 rounded-md px-2.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/30 ${
+                          selected
+                            ? option.id === 'present'
+                              ? 'bg-emerald-600 text-white'
+                              : option.id === 'late'
+                                ? 'bg-amber-500 text-white'
+                                : 'bg-red-600 text-white'
+                            : 'text-slate-500 hover:bg-slate-100 hover:text-slate-800'
+                        }`}
+                      >
+                        {option.label}
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
             </div>
           ))}
         </div>
 
-        {/* Submit Button */}
-        <div className="pt-4">
-          <Button 
+        <div className="border-t border-border pt-4">
+          <Button
             onClick={handleSubmitAttendance}
-            className="w-full bg-primary text-primary-foreground hover:bg-primary/90 h-12 rounded-lg font-medium"
+            className="h-12 w-full rounded-lg bg-primary font-medium text-primary-foreground hover:bg-primary/90"
           >
-            <Send className="h-5 w-5 mr-2" />
-            Submit Attendance
+            <Send className="mr-2 h-5 w-5" />
+            Submit attendance
           </Button>
+          <p className="mt-2 text-center text-xs leading-5 text-muted-foreground">
+            Submission updates the shared browser demo ledger so the parent dashboard can reflect the same session.
+          </p>
         </div>
       </div>
     </div>

@@ -1,12 +1,11 @@
-
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Badge } from '@/components/ui/badge';
-import { Camera, Upload, X, Eye, Calendar, Image as ImageIcon, Plus } from 'lucide-react';
+import { Upload, X, Calendar, Plus } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { getSharedActivities, shareActivity } from '@/lib/demo-store';
 
@@ -17,7 +16,12 @@ interface Activity {
   batch: string;
   date: string;
   photos: string[];
-  status: 'draft' | 'shared';
+  status: 'shared';
+}
+
+interface SelectedPhoto {
+  file: File;
+  previewUrl: string;
 }
 
 const daysAgo = (days: number) => new Date(Date.now() - days * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
@@ -26,308 +30,240 @@ const ActivityUpdateCard = () => {
   const [selectedBatch, setSelectedBatch] = useState<string>('');
   const [activityTitle, setActivityTitle] = useState<string>('');
   const [activityDescription, setActivityDescription] = useState<string>('');
-  const [selectedPhotos, setSelectedPhotos] = useState<File[]>([]);
+  const [selectedPhotos, setSelectedPhotos] = useState<SelectedPhoto[]>([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showForm, setShowForm] = useState(false);
+  const [formError, setFormError] = useState('');
   const { toast } = useToast();
-  
+
   const [recentActivities, setRecentActivities] = useState<Activity[]>(() => [
     ...getSharedActivities(),
     {
-      id: '1',
+      id: 'sample-football-session',
       title: 'Football Training Session',
-      description: 'Focused on dribbling and passing techniques',
+      description: 'Focused on dribbling, close control and quick passing triangles.',
       batch: 'Morning Batch A',
       date: daysAgo(2),
-      photos: ['photo1.jpg', 'photo2.jpg'],
+      photos: ['training-photo-1.jpg', 'training-photo-2.jpg'],
       status: 'shared'
-    },
-    {
-      id: '2',
-      title: 'Basketball Practice',
-      description: 'Free throw practice and team coordination',
-      batch: 'Evening Batch B',
-      date: daysAgo(3),
-      photos: ['photo3.jpg'],
-      status: 'draft'
     }
   ]);
 
   const batches = ['Morning Batch A', 'Evening Batch B', 'Weekend Batch C'];
 
-  const handleShowForm = () => {
-    console.log('New Activity button clicked - showing form');
-    setShowForm(!showForm);
+  const clearSelectedPhotos = () => {
+    selectedPhotos.forEach(photo => URL.revokeObjectURL(photo.previewUrl));
+    setSelectedPhotos([]);
   };
 
-  const handleBatchSelect = (batch: string) => {
-    console.log('Activity batch selected:', batch);
-    setSelectedBatch(batch);
-  };
+  const selectedPhotosRef = useRef(selectedPhotos);
 
-  const handleTitleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    console.log('Activity title changed:', e.target.value);
-    setActivityTitle(e.target.value);
-  };
+  useEffect(() => {
+    selectedPhotosRef.current = selectedPhotos;
+  }, [selectedPhotos]);
 
-  const handleDescriptionChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
-    console.log('Activity description changed:', e.target.value);
-    setActivityDescription(e.target.value);
-  };
+  useEffect(() => {
+    return () => {
+      selectedPhotosRef.current.forEach(photo => URL.revokeObjectURL(photo.previewUrl));
+    };
+  }, []);
 
   const handlePhotoUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
     const files = event.target.files;
     if (files) {
-      const newPhotos = Array.from(files);
-      console.log('Photos uploaded:', {
-        count: newPhotos.length,
-        files: newPhotos.map(file => ({
-          name: file.name,
-          size: file.size,
-          type: file.type
-        }))
-      });
-      setSelectedPhotos(prev => [...prev, ...newPhotos]);
+      const newPhotos = Array.from(files).map(file => ({
+        file,
+        previewUrl: URL.createObjectURL(file)
+      }));
+      setSelectedPhotos(previous => [...previous, ...newPhotos]);
     }
+    event.target.value = '';
   };
 
   const removePhoto = (index: number) => {
-    const removedPhoto = selectedPhotos[index];
-    console.log('Photo removed:', {
-      index,
-      filename: removedPhoto.name,
-      remainingCount: selectedPhotos.length - 1
+    setSelectedPhotos(previous => {
+      const removed = previous[index];
+      if (removed) URL.revokeObjectURL(removed.previewUrl);
+      return previous.filter((_, photoIndex) => photoIndex !== index);
     });
-    setSelectedPhotos(prev => prev.filter((_, i) => i !== index));
   };
 
-  const handleCancelForm = () => {
-    console.log('Activity form cancelled - resetting form data');
+  const resetForm = () => {
     setShowForm(false);
     setSelectedBatch('');
     setActivityTitle('');
     setActivityDescription('');
-    setSelectedPhotos([]);
-  };
-
-  const handleViewActivity = (activityId: string) => {
-    const activity = recentActivities.find(a => a.id === activityId);
-    console.log('View activity clicked:', {
-      activityId,
-      activityTitle: activity?.title,
-      activityStatus: activity?.status
-    });
+    setFormError('');
+    clearSelectedPhotos();
   };
 
   const handleSubmitActivity = async () => {
-    if (!selectedBatch || !activityTitle || !activityDescription) {
-      console.log('Activity submission failed - missing required fields:', {
-        selectedBatch: !!selectedBatch,
-        activityTitle: !!activityTitle,
-        activityDescription: !!activityDescription
-      });
-      toast({
-        title: "Missing Information",
-        description: "Please fill in all required fields",
-        variant: "destructive"
-      });
+    if (!selectedBatch || !activityTitle.trim() || !activityDescription.trim()) {
+      setFormError('Choose a batch and enter both a title and description before sharing.');
       return;
     }
 
-    const timestamp = new Date();
-    const activityData = {
-      submissionTime: timestamp.toISOString(),
-      batch: selectedBatch,
-      title: activityTitle,
-      description: activityDescription,
-      photoCount: selectedPhotos.length,
-      photos: selectedPhotos.map(photo => ({
-        name: photo.name,
-        size: photo.size,
-        type: photo.type,
-        lastModified: new Date(photo.lastModified).toISOString()
-      }))
-    };
-
-    console.log('=== ACTIVITY SUBMISSION ===');
-    console.log('Submission timestamp:', timestamp.toISOString());
-    console.log('Activity details:', {
-      batch: selectedBatch,
-      title: activityTitle,
-      description: activityDescription,
-      photoCount: selectedPhotos.length
-    });
-    console.log('Photo details:', activityData.photos);
-    console.log('Full activity submission data:', activityData);
-    console.log('===========================');
-
+    setFormError('');
     setIsSubmitting(true);
-    
-    setTimeout(() => {
-      const shared = shareActivity({
-        title: activityTitle,
-        description: activityDescription,
-        batch: selectedBatch,
-        photos: selectedPhotos.map(photo => photo.name)
-      });
-      setRecentActivities(previous => [shared, ...previous]);
-      console.log('Activity shared successfully');
-      toast({
-        title: "Activity Shared Successfully",
-        description: "Activity has been shared with parents and admin"
-      });
-      setSelectedBatch('');
-      setActivityTitle('');
-      setActivityDescription('');
-      setSelectedPhotos([]);
-      setIsSubmitting(false);
-      setShowForm(false);
-    }, 1500);
+
+    await new Promise(resolve => setTimeout(resolve, 450));
+    const shared = shareActivity({
+      title: activityTitle.trim(),
+      description: activityDescription.trim(),
+      batch: selectedBatch,
+      photos: selectedPhotos.map(photo => photo.file.name)
+    });
+    setRecentActivities(previous => [shared, ...previous]);
+    toast({
+      title: 'Activity shared',
+      description: 'The update is now visible in the parent dashboard demo.'
+    });
+    setIsSubmitting(false);
+    resetForm();
   };
 
   return (
-    <div className="bg-card rounded-lg shadow-sm border border-border overflow-hidden">
-      {/* Header */}
-      <div className="px-5 py-4 border-b border-border">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div>
-              <h3 className="text-lg font-bold text-foreground">Activity Updates</h3>
-            </div>
+    <div className="overflow-hidden rounded-lg border border-border bg-card shadow-sm">
+      <div className="border-b border-border px-5 py-4">
+        <div className="flex items-center justify-between gap-3">
+          <div>
+            <h3 className="text-lg font-bold text-foreground">Activity updates</h3>
+            <p className="mt-1 text-sm text-muted-foreground">Share training notes and photo evidence with parents.</p>
           </div>
-          <Button onClick={handleShowForm} size="sm" className="h-10 bg-primary hover:bg-primary/90 text-primary-foreground font-medium text-center rounded-sm py-0 my-0 mx-[14px] px-[22px]">
-            <Plus className="h-4 w-4 mr-2" />
+          <Button onClick={() => setShowForm(show => !show)} size="sm" className="h-10 bg-primary font-medium text-primary-foreground hover:bg-primary/90">
+            <Plus className="mr-2 h-4 w-4" />
             New
           </Button>
         </div>
       </div>
-      
-      {/* Content */}
-      <div className="px-5 py-5 space-y-5">
-        {/* New Activity Form */}
+
+      <div className="space-y-5 px-5 py-5">
         {showForm && (
-          <div className="bg-secondary rounded-lg p-5 space-y-4 border border-border">
-            <div className="space-y-4">
-              <div>
-                <Label htmlFor="batch" className="text-sm font-bold text-foreground mb-2 block">Batch</Label>
-                <Select value={selectedBatch} onValueChange={handleBatchSelect}>
-                  <SelectTrigger className="h-12 rounded-lg border-border bg-card">
-                    <SelectValue placeholder="Select batch" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {batches.map(batch => (
-                      <SelectItem key={batch} value={batch}>
-                        {batch}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-              
-              <div>
-                <Label htmlFor="title" className="text-sm font-bold text-foreground mb-2 block">Activity Title</Label>
-                <Input 
-                  id="title" 
-                  placeholder="e.g., Football Training Session" 
-                  value={activityTitle} 
-                  onChange={handleTitleChange} 
-                  className="h-12 rounded-lg border-border bg-card" 
-                />
-              </div>
-
-              <div>
-                <Label htmlFor="description" className="text-sm font-bold text-foreground mb-2 block">Description</Label>
-                <Textarea 
-                  id="description" 
-                  placeholder="Describe the activities and achievements..." 
-                  value={activityDescription} 
-                  onChange={handleDescriptionChange} 
-                  rows={3} 
-                  className="rounded-lg resize-none border-border bg-card" 
-                />
-              </div>
-
-              <div>
-                <Label className="text-sm font-bold text-foreground mb-2 block">Photos</Label>
-                <div className="border-2 border-dashed border-border rounded-lg p-6 text-center bg-card">
-                  <input 
-                    type="file" 
-                    accept="image/*" 
-                    multiple 
-                    onChange={handlePhotoUpload} 
-                    className="hidden" 
-                    id="photo-upload" 
-                  />
-                  <label htmlFor="photo-upload" className="cursor-pointer">
-                    <Upload className="h-8 w-8 mx-auto mb-3 text-muted-foreground" />
-                    <p className="text-sm text-muted-foreground font-medium">Upload photos</p>
-                  </label>
-                </div>
-              </div>
-
-              {selectedPhotos.length > 0 && (
-                <div className="grid grid-cols-3 gap-3">
-                  {selectedPhotos.map((photo, index) => (
-                    <div key={index} className="relative group">
-                      <div className="aspect-square bg-secondary rounded-lg flex items-center justify-center border border-border">
-                        <ImageIcon className="h-8 w-8 text-muted-foreground" />
-                      </div>
-                      <button 
-                        onClick={() => removePhoto(index)} 
-                        className="absolute -top-2 -right-2 bg-destructive text-destructive-foreground rounded-full p-2 opacity-0 group-hover:opacity-100 transition-opacity"
-                      >
-                        <X className="h-4 w-4" />
-                      </button>
-                    </div>
+          <div className="space-y-4 rounded-lg border border-border bg-secondary p-4 sm:p-5">
+            <div>
+              <Label htmlFor="activity-batch" className="mb-2 block text-sm font-semibold text-foreground">Batch</Label>
+              <Select value={selectedBatch} onValueChange={setSelectedBatch}>
+                <SelectTrigger id="activity-batch" className="h-11 rounded-lg border-border bg-card">
+                  <SelectValue placeholder="Select batch" />
+                </SelectTrigger>
+                <SelectContent>
+                  {batches.map(batch => (
+                    <SelectItem key={batch} value={batch}>
+                      {batch}
+                    </SelectItem>
                   ))}
-                </div>
-              )}
+                </SelectContent>
+              </Select>
+            </div>
 
-              <div className="flex gap-3 pt-2">
-                <Button 
-                  onClick={handleSubmitActivity} 
-                  disabled={isSubmitting} 
-                  className="flex-1 h-12 bg-primary hover:bg-primary/90 text-primary-foreground rounded-lg font-bold"
-                >
-                  {isSubmitting ? "Sharing..." : "Share Activity"}
-                </Button>
-                <Button 
-                  onClick={handleCancelForm} 
-                  variant="outline" 
-                  className="h-12 px-6 rounded-lg border-border"
-                >
-                  Cancel
-                </Button>
+            <div>
+              <Label htmlFor="title" className="mb-2 block text-sm font-semibold text-foreground">Activity title</Label>
+              <Input
+                id="title"
+                placeholder="e.g., Football passing triangles"
+                value={activityTitle}
+                onChange={event => setActivityTitle(event.target.value)}
+                className="h-11 rounded-lg border-border bg-card"
+              />
+            </div>
+
+            <div>
+              <Label htmlFor="description" className="mb-2 block text-sm font-semibold text-foreground">What should parents know?</Label>
+              <Textarea
+                id="description"
+                placeholder="Share what the group practiced, improved, or should review at home."
+                value={activityDescription}
+                onChange={event => setActivityDescription(event.target.value)}
+                rows={3}
+                className="resize-none rounded-lg border-border bg-card"
+              />
+            </div>
+
+            <div>
+              <Label className="mb-2 block text-sm font-semibold text-foreground">Photos <span className="font-normal text-muted-foreground">(optional)</span></Label>
+              <div className="rounded-lg border border-dashed border-border bg-card p-5 text-center">
+                <input
+                  type="file"
+                  accept="image/*"
+                  multiple
+                  onChange={handlePhotoUpload}
+                  className="hidden"
+                  id="photo-upload"
+                />
+                <label htmlFor="photo-upload" className="cursor-pointer focus-within:outline-none">
+                  <Upload className="mx-auto mb-2 h-7 w-7 text-muted-foreground" />
+                  <p className="text-sm font-medium text-foreground">Add training photos</p>
+                  <p className="mt-1 text-xs text-muted-foreground">Images stay in this browser demo.</p>
+                </label>
               </div>
+            </div>
+
+            {selectedPhotos.length > 0 && (
+              <div className="grid grid-cols-3 gap-3">
+                {selectedPhotos.map((photo, index) => (
+                  <div key={photo.previewUrl} className="group relative">
+                    <img
+                      src={photo.previewUrl}
+                      alt={`Selected training upload ${index + 1}`}
+                      className="aspect-square w-full rounded-lg border border-border object-cover"
+                    />
+                    <button
+                      type="button"
+                      aria-label={`Remove photo ${index + 1}`}
+                      onClick={() => removePhoto(index)}
+                      className="absolute -right-2 -top-2 rounded-full bg-destructive p-1.5 text-destructive-foreground opacity-100 shadow-sm transition-opacity focus-visible:opacity-100 sm:opacity-0 sm:group-hover:opacity-100"
+                    >
+                      <X className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {formError && (
+              <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700" role="alert">
+                {formError}
+              </p>
+            )}
+
+            <div className="flex flex-col gap-2 pt-1 sm:flex-row">
+              <Button
+                onClick={handleSubmitActivity}
+                disabled={isSubmitting}
+                className="h-11 flex-1 rounded-lg bg-primary font-semibold text-primary-foreground hover:bg-primary/90"
+              >
+                {isSubmitting ? 'Sharing…' : 'Share with parents'}
+              </Button>
+              <Button
+                onClick={resetForm}
+                variant="outline"
+                className="h-11 rounded-lg border-border px-5"
+              >
+                Cancel
+              </Button>
             </div>
           </div>
         )}
 
-        {/* Recent Activities */}
-        <div className="space-y-4">
-          <h4 className="font-bold text-foreground">Recent Activities</h4>
+        <div className="space-y-3">
+          <h4 className="font-bold text-foreground">Recent updates</h4>
           {recentActivities.map(activity => (
-            <div key={activity.id} className="bg-secondary rounded-lg p-4 border border-border">
-              <div className="flex items-start justify-between">
-                <div className="flex-1 min-w-0">
-                  <h5 className="font-bold text-foreground truncate">{activity.title}</h5>
-                  <p className="text-sm text-muted-foreground mt-1 line-clamp-2">{activity.description}</p>
-                </div>
-                <div className="flex items-center gap-3 ml-4">
-                  <Badge variant={activity.status === 'shared' ? 'default' : 'secondary'} className="px-3 py-1 rounded-lg font-medium">
-                    {activity.status === 'shared' ? 'Shared' : 'Draft'}
-                  </Badge>
-                  <Button 
-                    variant="ghost" 
-                    size="sm" 
-                    className="h-8 w-8 p-0 rounded-lg hover:bg-secondary"
-                    onClick={() => handleViewActivity(activity.id)}
-                  >
-                    <Eye className="h-4 w-4" />
-                  </Button>
+            <article key={activity.id} className="rounded-lg border border-border bg-secondary p-4">
+              <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h5 className="font-bold text-foreground">{activity.title}</h5>
+                    <Badge variant="default" className="rounded-md px-2 py-0.5 text-xs font-medium">Shared</Badge>
+                  </div>
+                  <p className="mt-1.5 text-sm leading-6 text-muted-foreground">{activity.description}</p>
+                  <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
+                    <span className="inline-flex items-center gap-1"><Calendar className="h-3 w-3" />{activity.date}</span>
+                    <span>{activity.batch}</span>
+                    <span>{activity.photos.length} photo{activity.photos.length === 1 ? '' : 's'}</span>
+                  </div>
                 </div>
               </div>
-            </div>
+            </article>
           ))}
         </div>
       </div>

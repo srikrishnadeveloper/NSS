@@ -20,7 +20,6 @@ const LoginCard = ({ userType, title, description, icon }: LoginCardProps) => {
 
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
-    console.log(`${userType} login attempt:`, { username, password });
     
     // Mock login success
     toast({

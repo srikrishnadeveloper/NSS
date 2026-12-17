@@ -21,14 +21,6 @@ interface CoachInfoCardProps {
 
 const CoachInfoCard = ({ coachInfo, childName }: CoachInfoCardProps) => {
   const handleContactCoach = (method: 'phone' | 'email') => {
-    console.log('=== COACH CONTACT ===');
-    console.log('Child:', childName);
-    console.log('Coach:', coachInfo.name);
-    console.log('Contact Method:', method);
-    console.log('Contact Info:', method === 'phone' ? coachInfo.phone : coachInfo.email);
-    console.log('Timestamp:', new Date().toISOString());
-    console.log('====================');
-
     if (method === 'phone') {
       window.open(`tel:${coachInfo.phone}`, '_self');
     } else {

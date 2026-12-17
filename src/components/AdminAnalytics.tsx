@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
 import { ChartContainer, ChartTooltip, ChartTooltipContent } from '@/components/ui/chart';
 import { BarChart, Bar, LineChart, Line, PieChart, Pie, Cell, XAxis, YAxis, CartesianGrid, ResponsiveContainer, Area, AreaChart } from 'recharts';
-import { TrendingUp, TrendingDown, Users, DollarSign, Activity, Calendar, Download, ArrowLeft, Clock, MapPin, User, UserPlus } from 'lucide-react';
+import { TrendingUp, TrendingDown, Users, DollarSign, Activity, Calendar, Download, ArrowLeft, Clock, MapPin, User } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 
 // Mock analytics data
@@ -175,19 +175,30 @@ interface AdminAnalyticsProps {
 
 const AdminAnalytics = ({ onBack }: AdminAnalyticsProps) => {
   const [attendanceView, setAttendanceView] = React.useState<'student' | 'coach'>('student');
-  const [showCoachManagement, setShowCoachManagement] = React.useState(false);
   
   const totalRevenue = revenueData.reduce((sum, item) => sum + item.revenue, 0);
   const totalStudents = Math.max(...revenueData.map(item => item.students));
   const revenueGrowth = ((revenueData[revenueData.length - 1].revenue - revenueData[0].revenue) / revenueData[0].revenue * 100).toFixed(1);
-  const avgAttendance = ((attendanceData.reduce((sum, item) => sum + item.present, 0) / attendanceData.length) / (attendanceData[0].present + attendanceData[0].absent + attendanceData[0].late) * 100).toFixed(1);
+  const totalPresentMarks = attendanceData.reduce((sum, item) => sum + item.present, 0);
+  const totalAttendanceMarks = attendanceData.reduce((sum, item) => sum + item.present + item.absent + item.late, 0);
+  const avgAttendance = totalAttendanceMarks ? (totalPresentMarks / totalAttendanceMarks * 100).toFixed(1) : '0.0';
 
-  const handleAddCoach = () => {
-    console.log('Add new coach');
-  };
-
-  const handleAssignStudents = (coachId: number) => {
-    console.log('Assign students to coach:', coachId);
+  const exportAnalyticsCsv = () => {
+    const lines = [
+      'Section,Name/Month,Metric,Value',
+      ...revenueData.map(row => `Revenue,${row.month},Revenue,${row.revenue}`),
+      ...revenueData.map(row => `Revenue,${row.month},Students,${row.students}`),
+      ...paymentTrends.map(row => `Payments,${row.month},Successful %,${row.successful}`),
+      ...coachPerformance.slice(0, 10).map(row => `Coach Performance,${row.name},Retention %,${row.retention}`),
+      ...coachPerformance.slice(0, 10).map(row => `Coach Performance,${row.name},Rating,${row.rating}`)
+    ];
+    const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `nss-analytics-${new Date().toISOString().slice(0, 10)}.csv`;
+    link.click();
+    URL.revokeObjectURL(url);
   };
 
   return (
@@ -210,9 +221,9 @@ const AdminAnalytics = ({ onBack }: AdminAnalyticsProps) => {
               <p className="text-sm text-gray-600 mt-1">Comprehensive insights and performance metrics</p>
             </div>
           </div>
-          <Button size="sm" className="bg-green-600 hover:bg-green-700">
+          <Button size="sm" onClick={exportAnalyticsCsv} variant="outline">
             <Download className="h-4 w-4 mr-2" />
-            Export Report
+            Export CSV
           </Button>
         </div>
 
@@ -567,19 +578,7 @@ const AdminAnalytics = ({ onBack }: AdminAnalyticsProps) => {
                     <CardTitle>Coach Performance</CardTitle>
                     <CardDescription>Coach effectiveness metrics and student assignments</CardDescription>
                   </div>
-                  <div className="flex items-center space-x-2">
-                    <Button onClick={handleAddCoach} size="sm" className="bg-blue-600 hover:bg-blue-700">
-                      <UserPlus className="h-4 w-4 mr-2" />
-                      Add Coach
-                    </Button>
-                    <Button
-                      onClick={() => setShowCoachManagement(!showCoachManagement)}
-                      variant="outline"
-                      size="sm"
-                    >
-                      {showCoachManagement ? 'View Performance' : 'Manage Students'}
-                    </Button>
-                  </div>
+                  <span className="rounded-full bg-secondary px-3 py-1 text-xs font-medium text-muted-foreground">Demo analytics snapshot</span>
                 </div>
               </CardHeader>
               <CardContent>
@@ -597,29 +596,17 @@ const AdminAnalytics = ({ onBack }: AdminAnalyticsProps) => {
                         </div>
                       </div>
                       <div className="flex items-center space-x-4">
-                        {!showCoachManagement ? (
-                          <>
-                            <div className="text-center">
-                              <div className="text-sm font-medium">{coach.retention}%</div>
-                              <div className="text-xs text-gray-500">Retention</div>
-                            </div>
-                            <div className="text-center">
-                              <div className="text-sm font-medium">{coach.rating}/5</div>
-                              <div className="text-xs text-gray-500">Rating</div>
-                            </div>
-                            <Badge variant={coach.retention > 90 ? "default" : "secondary"}>
-                              {coach.retention > 90 ? "Excellent" : "Good"}
-                            </Badge>
-                          </>
-                        ) : (
-                          <Button
-                            onClick={() => handleAssignStudents(coach.id)}
-                            size="sm"
-                            variant="outline"
-                          >
-                            Assign Students
-                          </Button>
-                        )}
+                          <div className="text-center">
+                            <div className="text-sm font-medium">{coach.retention}%</div>
+                            <div className="text-xs text-gray-500">Retention</div>
+                          </div>
+                          <div className="text-center">
+                            <div className="text-sm font-medium">{coach.rating}/5</div>
+                            <div className="text-xs text-gray-500">Rating</div>
+                          </div>
+                          <Badge variant={coach.retention > 90 ? "default" : "secondary"}>
+                            {coach.retention > 90 ? "Excellent" : "Good"}
+                          </Badge>
                       </div>
                     </div>
                   ))}

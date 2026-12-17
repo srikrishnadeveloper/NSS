@@ -1,125 +1,87 @@
-
 import React, { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
+import { CheckCircle2, MapPin } from 'lucide-react';
+
+type LocationState = 'not-requested' | 'confirmed' | 'unavailable';
 
 const CoachAttendanceCard = () => {
   const [isCheckedIn, setIsCheckedIn] = useState(false);
   const [checkInTime, setCheckInTime] = useState<Date | null>(null);
+  const [locationState, setLocationState] = useState<LocationState>('not-requested');
   const { toast } = useToast();
 
   const handleCheckIn = () => {
     const timestamp = new Date();
-    
-    console.log('=== COACH CHECK-IN ===');
-    console.log('Check-in initiated at:', timestamp.toISOString());
-    console.log('Formatted time:', timestamp.toLocaleString());
-    
-    // Get location
+
     if (navigator.geolocation) {
       navigator.geolocation.getCurrentPosition(
-        (position) => {
-          const location = {
-            latitude: position.coords.latitude,
-            longitude: position.coords.longitude,
-            accuracy: position.coords.accuracy,
-            timestamp: position.timestamp
-          };
-          
-          console.log('Geolocation successful:');
-          console.log('- Latitude:', location.latitude);
-          console.log('- Longitude:', location.longitude);
-          console.log('- Accuracy:', location.accuracy, 'meters');
-          console.log('- GPS timestamp:', new Date(location.timestamp).toISOString());
-          console.log('Complete check-in data:', {
-            checkInTime: timestamp.toISOString(),
-            location: location,
-            formattedTime: timestamp.toLocaleString(),
-            coachStatus: 'checked-in'
-          });
-        },
-        (error) => {
-          console.log('Geolocation failed:');
-          console.log('- Error code:', error.code);
-          console.log('- Error message:', error.message);
-          console.log('Check-in completed without location data');
-          console.log('Check-in data (no location):', {
-            checkInTime: timestamp.toISOString(),
-            location: null,
-            formattedTime: timestamp.toLocaleString(),
-            coachStatus: 'checked-in',
-            locationError: error.message
-          });
-        }
+        () => setLocationState('confirmed'),
+        () => setLocationState('unavailable'),
+        { enableHighAccuracy: false, timeout: 8000, maximumAge: 5 * 60 * 1000 }
       );
     } else {
-      console.log('Geolocation not supported by browser');
-      console.log('Check-in data (no geolocation support):', {
-        checkInTime: timestamp.toISOString(),
-        location: null,
-        formattedTime: timestamp.toLocaleString(),
-        coachStatus: 'checked-in',
-        locationError: 'Geolocation not supported'
-      });
+      setLocationState('unavailable');
     }
 
     setIsCheckedIn(true);
     setCheckInTime(timestamp);
-    console.log('Coach state updated: isCheckedIn = true');
-    console.log('======================');
-    
+
     toast({
-      title: "Checked In",
-      description: "Session started",
+      title: 'Checked in',
+      description: 'Training session started.',
     });
   };
 
   const handleCheckOut = () => {
     const checkOutTime = new Date();
-    const duration = checkInTime ? 
-      Math.round((checkOutTime.getTime() - checkInTime.getTime()) / (1000 * 60)) : 0;
-    
-    const sessionData = {
-      checkInTime: checkInTime?.toISOString() || null,
-      checkOutTime: checkOutTime.toISOString(),
-      durationMinutes: duration,
-      sessionDate: checkOutTime.toDateString(),
-      coachStatus: 'checked-out'
-    };
+    const duration = checkInTime
+      ? Math.round((checkOutTime.getTime() - checkInTime.getTime()) / (1000 * 60))
+      : 0;
 
-    console.log('=== COACH CHECK-OUT ===');
-    console.log('Check-out initiated at:', checkOutTime.toISOString());
-    console.log('Check-in time was:', checkInTime?.toISOString() || 'Not recorded');
-    console.log('Session duration:', duration, 'minutes');
-    console.log('Session summary:', sessionData);
-    console.log('Coach state updated: isCheckedIn = false');
-    console.log('=======================');
-    
     setIsCheckedIn(false);
     setCheckInTime(null);
-    
+    setLocationState('not-requested');
+
     toast({
-      title: "Checked Out",
+      title: 'Checked out',
       description: `Session duration: ${duration} minutes`,
     });
   };
 
   return (
-    <div className="w-full">
+    <div className="w-full space-y-2">
       {isCheckedIn ? (
         <Button
           onClick={handleCheckOut}
-          className="w-full h-12 bg-primary text-primary-foreground hover:bg-primary/90 rounded-lg font-medium"
+          className="h-12 w-full rounded-lg bg-primary font-medium text-primary-foreground hover:bg-primary/90"
         >
-          Check Out
+          Check out
         </Button>
       ) : (
         <Button
           onClick={handleCheckIn}
-          className="w-full h-12 bg-primary text-primary-foreground hover:bg-primary/90 rounded-lg font-medium"
+          className="h-12 w-full rounded-lg bg-primary font-medium text-primary-foreground hover:bg-primary/90"
         >
-          Check In
+          Check in
         </Button>
+      )}
+
+      {isCheckedIn && (
+        <div className="flex items-center gap-2 rounded-lg border border-border bg-secondary px-3 py-2 text-xs text-muted-foreground" aria-live="polite">
+          {locationState === 'confirmed' ? (
+            <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />
+          ) : (
+            <MapPin className="h-3.5 w-3.5 text-blue-600" />
+          )}
+          <span>
+            {locationState === 'confirmed'
+              ? 'Location confirmed without storing precise coordinates in this demo.'
+              : locationState === 'unavailable'
+                ? 'Checked in without location confirmation.'
+                : 'Confirming location…'}
+          </span>
+        </div>
       )}
     </div>
   );

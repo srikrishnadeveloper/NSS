@@ -15,19 +15,27 @@ const ParentCredentialsCard = ({ credentials, onBack }: ParentCredentialsCardPro
   const [showPassword, setShowPassword] = React.useState(false);
   const { toast } = useToast();
 
-  const copyToClipboard = (text: string, type: string) => {
-    navigator.clipboard.writeText(text);
-    toast({
-      title: "Copied!",
-      description: `${type} copied to clipboard`,
-    });
+  const copyToClipboard = async (text: string, type: string) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      toast({
+        title: 'Copied',
+        description: `${type} copied to clipboard.`,
+      });
+    } catch {
+      toast({
+        variant: 'destructive',
+        title: 'Copy failed',
+        description: 'Select and copy the credential manually.',
+      });
+    }
   };
 
   return (
     <div className="nss-ops min-h-screen p-4">
       <div className="max-w-md mx-auto">
         <div className="flex items-center mb-6">
-          <Button variant="ghost" size="sm" onClick={onBack} className="mr-3">
+          <Button variant="ghost" size="sm" onClick={onBack} className="mr-3" aria-label="Back to dashboard">
             <ArrowLeft className="h-4 w-4" />
           </Button>
           <h1 className="text-xl font-bold text-gray-900">Parent Login Details</h1>
@@ -55,6 +63,7 @@ const ParentCredentialsCard = ({ credentials, onBack }: ParentCredentialsCardPro
                       size="sm"
                       variant="outline"
                       onClick={() => copyToClipboard(credentials.username, 'Username')}
+                      aria-label="Copy username"
                     >
                       <Copy className="h-4 w-4" />
                     </Button>
@@ -71,6 +80,7 @@ const ParentCredentialsCard = ({ credentials, onBack }: ParentCredentialsCardPro
                       size="sm"
                       variant="outline"
                       onClick={() => setShowPassword(!showPassword)}
+                      aria-label={showPassword ? 'Hide password' : 'Show password'}
                     >
                       {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                     </Button>
@@ -78,6 +88,7 @@ const ParentCredentialsCard = ({ credentials, onBack }: ParentCredentialsCardPro
                       size="sm"
                       variant="outline"
                       onClick={() => copyToClipboard(credentials.password, 'Password')}
+                      aria-label="Copy password"
                     >
                       <Copy className="h-4 w-4" />
                     </Button>
@@ -91,11 +102,11 @@ const ParentCredentialsCard = ({ credentials, onBack }: ParentCredentialsCardPro
               <ul className="space-y-1">
                 <li>• Save these credentials securely</li>
                 <li>• Share them only with the parent</li>
-                <li>• Parent can change password after first login</li>
+                <li>• Demo credentials are stored only in this browser</li>
               </ul>
             </div>
 
-            <Button onClick={onBack} className="w-full bg-red-600 hover:bg-red-700">
+            <Button onClick={onBack} className="w-full bg-blue-600 hover:bg-blue-700">
               Back to Dashboard
             </Button>
           </CardContent>

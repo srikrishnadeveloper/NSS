@@ -73,13 +73,6 @@ const StudentRegistrationForm = ({ onBack, onSuccess }: StudentRegistrationFormP
       schoolName: data.schoolName!
     }, credentials);
     
-    console.log('=== STUDENT REGISTRATION ===');
-    console.log('Student Name:', data.studentName);
-    console.log('Date of Birth:', data.dateOfBirth);
-    console.log('Sport Interest:', data.interestedGame);
-    console.log('Parent Credentials Generated:', credentials);
-    console.log('Registration Time:', new Date().toISOString());
-    console.log('===========================');
     
     toast({
       title: "Student Added Successfully",
@@ -154,7 +147,7 @@ const StudentRegistrationForm = ({ onBack, onSuccess }: StudentRegistrationFormP
                           <FormLabel>Gender *</FormLabel>
                           <Select onValueChange={field.onChange} defaultValue={field.value}>
                             <FormControl>
-                              <SelectTrigger>
+                              <SelectTrigger aria-label="Gender">
                                 <SelectValue placeholder="Select gender" />
                               </SelectTrigger>
                             </FormControl>
@@ -264,7 +257,7 @@ const StudentRegistrationForm = ({ onBack, onSuccess }: StudentRegistrationFormP
                         <FormLabel>Interested Sport *</FormLabel>
                         <Select onValueChange={field.onChange} defaultValue={field.value}>
                           <FormControl>
-                            <SelectTrigger>
+                            <SelectTrigger aria-label="Interested sport">
                               <SelectValue placeholder="Select sport/game" />
                             </SelectTrigger>
                           </FormControl>
@@ -291,7 +284,7 @@ const StudentRegistrationForm = ({ onBack, onSuccess }: StudentRegistrationFormP
                         <FormLabel>Group/Batch *</FormLabel>
                         <Select onValueChange={field.onChange} defaultValue={field.value}>
                           <FormControl>
-                            <SelectTrigger>
+                            <SelectTrigger aria-label="Group or batch">
                               <SelectValue placeholder="Select group/batch" />
                             </SelectTrigger>
                           </FormControl>
@@ -317,7 +310,7 @@ const StudentRegistrationForm = ({ onBack, onSuccess }: StudentRegistrationFormP
                           <FormLabel>Government School *</FormLabel>
                           <Select onValueChange={field.onChange} defaultValue={field.value}>
                             <FormControl>
-                              <SelectTrigger>
+                              <SelectTrigger aria-label="Government school">
                                 <SelectValue placeholder="Yes or No" />
                               </SelectTrigger>
                             </FormControl>

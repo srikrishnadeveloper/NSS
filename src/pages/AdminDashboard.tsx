@@ -453,8 +453,13 @@ const AdminDashboard = () => {
     setCurrentView('dashboard');
     setParentCredentials(null);
   };
-  const dashboardPaidCount = paymentLogs.filter(log => log.status === 'paid').length;
-  const collectionRate = paymentLogs.length ? Math.round((dashboardPaidCount / paymentLogs.length) * 100) : 0;
+
+  const amountValue = (amount: string) => Number(amount.replace(/[^0-9.]/g, '')) || 0;
+  const totalBilled = paymentLogs.reduce((sum, log) => sum + amountValue(log.amount), 0);
+  const totalCollected = paymentLogs
+    .filter(log => log.status === 'paid')
+    .reduce((sum, log) => sum + amountValue(log.amount), 0);
+  const collectionRate = totalBilled ? Math.round((totalCollected / totalBilled) * 100) : 0;
   const deliveredMessages = whatsappLogs.filter(log => log.status === 'delivered').length;
   const liveSports = new Set(students.map(student => student.sport).filter(Boolean)).size;
 
@@ -473,13 +478,13 @@ const AdminDashboard = () => {
         <div className="flex items-center justify-between mb-4 px-1">
           <div className="flex items-center space-x-2">
             <Shield className="h-5 w-5 text-red-600 flex-shrink-0" />
-            <h1 className="text-lg sm:text-xl md:text-2xl font-bold text-gray-900">Admin Dashboard</h1>
+            <h1 className="text-lg sm:text-xl md:text-2xl font-bold text-gray-900">School administration</h1>
           </div>
           {/* Analytics Button - Only show on larger screens */}
           <div className="hidden lg:block">
             <Button onClick={handleViewAnalytics} className="bg-blue-600 hover:bg-blue-700 flex items-center space-x-2">
               <BarChart3 className="h-4 w-4" />
-              <span>View Analytics</span>
+              <span>View reports</span>
             </Button>
           </div>
         </div>
@@ -493,7 +498,7 @@ const AdminDashboard = () => {
           <div className="nss-metric">
             <small>collection</small>
             <strong>{collectionRate}%</strong>
-            <span>{dashboardPaidCount} of {paymentLogs.length} payment records paid</span>
+            <span>${totalCollected.toLocaleString()} of ${totalBilled.toLocaleString()} collected</span>
           </div>
           <div className="nss-metric">
             <small>messages</small>
@@ -501,7 +506,7 @@ const AdminDashboard = () => {
             <span>WhatsApp updates delivered</span>
           </div>
           <div className="nss-metric">
-            <small>training proof</small>
+            <small>activity posts</small>
             <strong>{drillActivities.length}</strong>
             <span>coach activity posts in the feed</span>
           </div>
@@ -520,7 +525,7 @@ const AdminDashboard = () => {
             </TabsTrigger>
             <TabsTrigger value="whatsapp" className="text-xs px-2 py-2.5 data-[state=active]:bg-white">
               <MessageSquare className="h-3 w-3 mr-1" />
-              WhatsApp
+              Messages
             </TabsTrigger>
             <TabsTrigger value="attendance" className="text-xs px-2 py-2.5 data-[state=active]:bg-white">
               <CalendarIcon className="h-3 w-3 mr-1" />
@@ -535,9 +540,9 @@ const AdminDashboard = () => {
                 <div className="flex flex-col space-y-3 sm:flex-row sm:items-center sm:justify-between sm:space-y-0">
                   <div>
                     <CardTitle className="text-base sm:text-lg">Student Management</CardTitle>
-                    
+
                   </div>
-                  <Button onClick={handleAddStudent} size="sm" className="bg-red-600 hover:bg-red-700 w-full sm:w-auto px-0 mx-0">
+                  <Button onClick={handleAddStudent} size="sm" className="w-full bg-blue-600 hover:bg-blue-700 sm:w-auto">
                     <UserPlus className="h-4 w-4 mr-2" />
                     Add Student
                   </Button>
@@ -547,6 +552,40 @@ const AdminDashboard = () => {
                 <div className="text-xs text-gray-500 mb-3">
                   Showing 10 of {students.length} students
                 </div>
+
+                <div className="hidden lg:block overflow-hidden rounded-lg border border-gray-200 bg-white">
+                  <table className="w-full text-sm">
+                    <thead className="bg-slate-50 text-left text-xs uppercase tracking-wide text-slate-500">
+                      <tr>
+                        <th className="px-4 py-3 font-semibold">Student</th>
+                        <th className="px-4 py-3 font-semibold">Sport</th>
+                        <th className="px-4 py-3 font-semibold">Group</th>
+                        <th className="px-4 py-3 font-semibold">Fee plan</th>
+                        <th className="px-4 py-3 font-semibold">Parent contact</th>
+                        <th className="px-4 py-3 text-right font-semibold">Status</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100">
+                      {students.slice(0, 10).map(student => (
+                        <tr key={`table-${student.id}`} className="transition-colors hover:bg-blue-50/40">
+                          <td className="px-4 py-3 font-medium text-slate-900">{student.name}</td>
+                          <td className="px-4 py-3 text-slate-600">{student.sport}</td>
+                          <td className="px-4 py-3 text-slate-600">{student.group}</td>
+                          <td className="px-4 py-3 text-slate-600">{student.feePlan}</td>
+                          <td className="px-4 py-3 text-slate-600">
+                            <span className="inline-flex items-center gap-1.5">
+                              <Phone className="h-3.5 w-3.5 text-slate-400" />
+                              {student.parentContact}
+                            </span>
+                          </td>
+                          <td className="px-4 py-3 text-right">{getPaymentStatusBadge(student.paymentStatus)}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+
+                <div className="space-y-3 lg:hidden">
                 {students.slice(0, 10).map(student => <Card key={student.id} className="p-3 border border-gray-200 shadow-sm">
                     <div className="flex justify-between items-start mb-3">
                       <h3 className="font-semibold text-gray-900 text-sm pr-2">{student.name}</h3>
@@ -574,6 +613,7 @@ const AdminDashboard = () => {
                       </div>
                     </div>
                   </Card>)}
+                </div>
               </CardContent>
             </Card>
           </TabsContent>
@@ -586,11 +626,11 @@ const AdminDashboard = () => {
                   <div>
                     <CardTitle className="flex items-center text-base sm:text-lg">
                       <CreditCard className="h-4 w-4 mr-2" />
-                      Payment Logs
+                      Fees & payments
                     </CardTitle>
-                    
+
                   </div>
-                  <Button onClick={downloadPaymentsPDF} size="sm" className="bg-green-600 hover:bg-green-700 w-full sm:w-auto">
+                  <Button onClick={downloadPaymentsPDF} size="sm" variant="outline" className="w-full sm:w-auto">
                     <Download className="h-4 w-4 mr-2" />
                     Download PDF
                   </Button>
@@ -600,6 +640,33 @@ const AdminDashboard = () => {
                 <div className="text-xs text-gray-500 mb-3">
                   Showing 10 of {paymentLogs.length} payment records
                 </div>
+
+                <div className="hidden lg:block overflow-hidden rounded-lg border border-gray-200 bg-white">
+                  <table className="w-full text-sm">
+                    <thead className="bg-slate-50 text-left text-xs uppercase tracking-wide text-slate-500">
+                      <tr>
+                        <th className="px-4 py-3 font-semibold">Student</th>
+                        <th className="px-4 py-3 font-semibold">Amount</th>
+                        <th className="px-4 py-3 font-semibold">Date</th>
+                        <th className="px-4 py-3 font-semibold">Method</th>
+                        <th className="px-4 py-3 text-right font-semibold">Status</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100">
+                      {paymentLogs.slice(0, 10).map(log => (
+                        <tr key={`payment-table-${log.id}`} className="transition-colors hover:bg-blue-50/40">
+                          <td className="px-4 py-3 font-medium text-slate-900">{log.studentName}</td>
+                          <td className="px-4 py-3 font-semibold text-emerald-700">{log.amount}</td>
+                          <td className="px-4 py-3 text-slate-600">{log.date}</td>
+                          <td className="px-4 py-3 text-slate-600">{log.method}</td>
+                          <td className="px-4 py-3 text-right">{getPaymentStatusBadge(log.status)}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+
+                <div className="space-y-3 lg:hidden">
                 {paymentLogs.slice(0, 10).map(log => <Card key={log.id} className="p-3 border border-gray-200 shadow-sm">
                     <div className="flex justify-between items-start mb-3">
                       <h3 className="font-semibold text-gray-900 text-sm pr-2">{log.studentName}</h3>
@@ -620,6 +687,7 @@ const AdminDashboard = () => {
                       </div>
                     </div>
                   </Card>)}
+                </div>
               </CardContent>
             </Card>
           </TabsContent>
@@ -630,12 +698,12 @@ const AdminDashboard = () => {
               <CardHeader className="pb-3">
                 <CardTitle className="flex items-center text-base sm:text-lg">
                   <MessageSquare className="h-4 w-4 mr-1" />
-                  WhatsApp Messages
+                  Family messages
                 </CardTitle>
-                
+
               </CardHeader>
               <CardContent className="space-y-3 px-3 sm:px-6">
-                
+
                 {whatsappLogs.slice(0, 10).map(log => <Card key={log.id} className="p-3 border border-gray-200 shadow-sm">
                     <div className="flex justify-between items-start mb-3">
                       <h3 className="font-semibold text-gray-900 text-sm pr-2">{log.studentName}</h3>
@@ -672,7 +740,7 @@ const AdminDashboard = () => {
                       Select date range to view attendance records
                     </CardDescription>
                   </div>
-                  
+
                   {/* Date Range Picker Controls - Improved Layout */}
                   <div className="space-y-4">
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -690,7 +758,7 @@ const AdminDashboard = () => {
                           </PopoverContent>
                         </Popover>
                       </div>
-                      
+
                       <div className="space-y-2">
                         <label className="text-sm font-medium text-gray-700">End Date</label>
                         <Popover open={isEndDatePickerOpen} onOpenChange={setIsEndDatePickerOpen}>
@@ -706,15 +774,15 @@ const AdminDashboard = () => {
                         </Popover>
                       </div>
                     </div>
-                    
+
                     {/* Action Buttons - Improved Layout */}
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                       <Button onClick={() => setShowDrillHistory(!showDrillHistory)} variant={showDrillHistory ? "default" : "outline"} className="h-11 text-sm font-medium">
                         <Activity className="h-4 w-4 mr-2" />
                         Drill History
                       </Button>
-                      
-                      <Button onClick={downloadAttendancePDF} className="h-11 bg-green-600 hover:bg-green-700 text-sm font-medium">
+
+                      <Button onClick={downloadAttendancePDF} variant="outline" className="h-11 text-sm font-medium">
                         <Download className="h-4 w-4 mr-2" />
                         Download PDF
                       </Button>

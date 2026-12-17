@@ -1,9 +1,9 @@
 import React from 'react';
-import { Users, Megaphone, Calendar } from 'lucide-react';
+import { Megaphone, Calendar } from 'lucide-react';
 import ChildAttendanceCard from '@/components/ChildAttendanceCard';
 import CoachInfoCard from '@/components/CoachInfoCard';
 import PaymentCard from '@/components/PaymentCard';
-import { getActiveParentStudent, getAttendanceForStudent, getSharedActivities } from '@/lib/demo-store';
+import { getActiveParentStudent, getAttendanceForStudent, getDemoPaymentLogs, getSharedActivities } from '@/lib/demo-store';
 
 const daysAgo = (days: number) => new Date(Date.now() - days * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
 
@@ -46,6 +46,7 @@ const fallbackAttendance = [
 ];
 
 const ParentDashboard = () => {
+  const [, setPaymentVersion] = React.useState(0);
   const registeredStudent = getActiveParentStudent();
   const storedAttendance = registeredStudent ? getAttendanceForStudent(registeredStudent.name) : [];
   const attendanceRecords = storedAttendance.length > 0
@@ -60,10 +61,13 @@ const ParentDashboard = () => {
 
   const childName = registeredStudent?.name || 'Alex Johnson';
   const rollNumber = registeredStudent?.rollNumber || 'S012';
-  const pendingFees = registeredStudent?.feePlan.includes('$200') ? 200 : registeredStudent?.feePlan.includes('$150') ? 150 : registeredStudent ? 40 : 150;
+  const demoPayments = getDemoPaymentLogs();
+  const childPayment = demoPayments.find(log => log.studentName === childName);
+  const feeFromPlan = registeredStudent?.feePlan.includes('$200') ? 200 : registeredStudent?.feePlan.includes('$150') ? 150 : registeredStudent ? 40 : 150;
+  const paymentAmount = childPayment ? Number(childPayment.amount.replace(/[^0-9.]/g, '')) || feeFromPlan : feeFromPlan;
+  const pendingFees = childPayment?.status === 'paid' ? 0 : paymentAmount;
   const presentCount = attendanceRecords.filter(record => record.status === 'present').length;
-  const attendanceRate = attendanceRecords.length ? Math.round((presentCount / attendanceRecords.length) * 100) : 0;
-  const activeSports = new Set(attendanceRecords.map(record => record.sport)).size || (registeredStudent ? 1 : 3);
+  const attendanceRate = attendanceRecords.length ? Math.round((presentCount / attendanceRecords.length) * 100) : null;
   const sharedActivities = getSharedActivities().slice(0, 3);
 
   const coachInfo = {
@@ -80,51 +84,50 @@ const ParentDashboard = () => {
     <div className="nss-ops min-h-screen">
       <div className="container mx-auto px-4 py-6 max-w-6xl">
         {/* Header */}
-        <div className="mb-8">
-          <div className="flex items-center gap-3 mb-2">
-            <Users className="h-8 w-8 text-primary" />
-            <h1 className="text-3xl font-bold text-gray-900">Parent Dashboard</h1>
+        <div className="mb-6 rounded-xl border border-border bg-white p-5 shadow-sm">
+          <div className="flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
+            <div>
+              <p className="nss-kicker">Parent view</p>
+              <h1 className="mt-2 text-2xl font-semibold tracking-tight text-gray-900 sm:text-3xl">{childName}’s school snapshot</h1>
+              <p className="mt-2 max-w-xl text-sm leading-6 text-gray-600">Attendance, fees, coach details and training updates are collected here so you can check the important things quickly.</p>
+            </div>
+            <div className="grid grid-cols-2 gap-3 md:min-w-64">
+              <div className="rounded-lg bg-blue-50 px-4 py-3 text-center">
+                <div className="text-2xl font-semibold text-blue-700">{attendanceRate === null ? '—' : `${attendanceRate}%`}</div>
+                <div className="mt-1 text-xs font-medium text-blue-800">Attendance rate</div>
+              </div>
+              <div className={`rounded-lg px-4 py-3 text-center ${pendingFees ? 'bg-amber-50' : 'bg-emerald-50'}`}>
+                <div className={`text-2xl font-semibold ${pendingFees ? 'text-amber-700' : 'text-emerald-700'}`}>{pendingFees ? `$${pendingFees}` : 'Paid'}</div>
+                <div className={`mt-1 text-xs font-medium ${pendingFees ? 'text-amber-800' : 'text-emerald-800'}`}>Fee status</div>
+              </div>
+            </div>
           </div>
-          <p className="text-gray-600">Welcome back! Here's your child's progress and school information</p>
         </div>
-        
+
         {/* Dashboard Content */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           {/* Left Column */}
           <div className="space-y-6">
-            <ChildAttendanceCard 
+            <ChildAttendanceCard
               childName={childName}
               rollNumber={rollNumber}
               attendanceRecords={attendanceRecords}
             />
-            
-            <PaymentCard 
+
+            <PaymentCard
               childName={childName}
               pendingFees={pendingFees}
+              onPaymentRecorded={() => setPaymentVersion(version => version + 1)}
             />
           </div>
-          
+
           {/* Right Column */}
           <div className="space-y-6">
-            <CoachInfoCard 
+            <CoachInfoCard
               coachInfo={coachInfo}
               childName={childName}
             />
-            
-            {/* Quick Stats */}
-            <div className="bg-card shadow-sm border border-border rounded-lg p-5">
-              <h3 className="text-lg font-bold text-foreground mb-4">Quick Stats</h3>
-              <div className="grid grid-cols-2 gap-4">
-                <div className="text-center p-3 bg-secondary rounded-lg">
-                  <div className="text-2xl font-bold text-primary">{attendanceRate}%</div>
-                  <div className="text-sm text-muted-foreground">Attendance Rate</div>
-                </div>
-                <div className="text-center p-3 bg-secondary rounded-lg">
-                  <div className="text-2xl font-bold text-primary">{activeSports}</div>
-                  <div className="text-sm text-muted-foreground">Active Sports</div>
-                </div>
-              </div>
-            </div>
+
 
             <div className="bg-card shadow-sm border border-border rounded-lg p-5">
               <div className="flex items-center gap-2 mb-4">
