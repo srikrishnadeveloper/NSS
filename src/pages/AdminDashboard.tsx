@@ -7,7 +7,7 @@ import { Calendar } from '@/components/ui/calendar';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Shield, MessageSquare, Calendar as CalendarIcon, UserPlus, CreditCard, Phone, Users, MapPin, Clock, Download, Activity, BarChart3 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
-import { format, subDays, isWithinInterval } from 'date-fns';
+import { format, subDays, isWithinInterval, startOfDay, endOfDay } from 'date-fns';
 import { cn } from '@/lib/utils';
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
@@ -15,7 +15,7 @@ import StudentRegistrationForm from '@/components/StudentRegistrationForm';
 import ParentCredentialsCard from '@/components/ParentCredentialsCard';
 import DrillActivityCard from '@/components/DrillActivityCard';
 import AdminAnalytics from '@/components/AdminAnalytics';
-import { getRegisteredStudents, getDemoPaymentLogs, getDemoWhatsAppLogs, getSharedActivities } from '@/lib/demo-store';
+import { getRegisteredStudents, getDemoPaymentLogs, getDemoWhatsAppLogs, getSharedActivities, getDemoAttendanceRecords } from '@/lib/demo-store';
 
 // Extended mock data with around 40 records each
 const generateMockStudents = () => {
@@ -232,16 +232,33 @@ const AdminDashboard = () => {
     toast
   } = useToast();
 
-  // Filter attendance data based on date range
+  // Real coach submissions merge ahead of the demo seed — the store ledger is
+  // what the coach portal writes; without it submissions never reach this view.
+  const attendanceRecords = useMemo(() => {
+    const real = getDemoAttendanceRecords().map(r => ({
+      id: r.id,
+      studentName: r.studentName,
+      date: r.date,
+      status: r.status,
+      sport: r.sport,
+      batch: r.batch
+    }));
+    return [...real, ...mockStudentAttendanceExtended];
+  }, []);
+
+  // Filter attendance data based on date range. Boundaries are day-aligned:
+  // record dates parse as midnight, so comparing against the current
+  // time-of-day silently excluded EVERY record dated today — the exact bug
+  // behind "Showing 20 of 0 records" on the default today-to-today range.
   const filteredAttendanceData = useMemo(() => {
-    return mockStudentAttendanceExtended.filter(record => {
+    return attendanceRecords.filter(record => {
       const recordDate = new Date(record.date);
       return isWithinInterval(recordDate, {
-        start: dateRange.from,
-        end: dateRange.to
+        start: startOfDay(dateRange.from),
+        end: endOfDay(dateRange.to)
       });
     });
-  }, [dateRange]);
+  }, [attendanceRecords, dateRange]);
   const getPaymentStatusBadge = (status: string) => {
     switch (status) {
       case 'paid':
@@ -474,7 +491,7 @@ const AdminDashboard = () => {
     return <ParentCredentialsCard credentials={parentCredentials} onBack={handleBackToDashboard} />;
   }
   if (currentView === 'analytics') {
-    return <AdminAnalytics onBack={handleBackToDashboard} />;
+    return <AdminAnalytics onBack={handleBackToDashboard} students={students} paymentLogs={paymentLogs} />;
   }
   return <div className="nss-ops min-h-screen">
       <div className="container mx-auto px-3 py-4 max-w-md sm:max-w-2xl md:max-w-4xl lg:max-w-6xl">
@@ -485,7 +502,7 @@ const AdminDashboard = () => {
             <h1 className="text-lg sm:text-xl md:text-2xl font-bold text-gray-900">School administration</h1>
           </div>
           {/* Analytics Button - Only show on larger screens */}
-          <div className="hidden lg:block">
+          <div>
             <Button onClick={handleViewAnalytics} className="bg-blue-600 hover:bg-blue-700 flex items-center space-x-2">
               <BarChart3 className="h-4 w-4" />
               <span>View reports</span>
@@ -554,7 +571,7 @@ const AdminDashboard = () => {
               </CardHeader>
               <CardContent className="space-y-3 px-3 sm:px-6">
                 <div className="text-xs text-gray-500 mb-3">
-                  Showing 10 of {students.length} students
+                  Showing {Math.min(10, students.length)} of {students.length} students
                 </div>
 
                 <div className="hidden lg:block overflow-hidden rounded-lg border border-gray-200 bg-white">
@@ -642,7 +659,7 @@ const AdminDashboard = () => {
               </CardHeader>
               <CardContent className="space-y-3 px-3 sm:px-6">
                 <div className="text-xs text-gray-500 mb-3">
-                  Showing 10 of {paymentLogs.length} payment records
+                  Showing {Math.min(10, paymentLogs.length)} of {paymentLogs.length} payment records
                 </div>
 
                 <div className="hidden lg:block overflow-hidden rounded-lg border border-gray-200 bg-white">
@@ -819,7 +836,7 @@ const AdminDashboard = () => {
                     {attendanceView === 'student' ? <>
                         <div className="flex items-center justify-between mb-3">
                           <span className="text-xs text-gray-500">
-                            Showing 20 of {filteredAttendanceData.length} records
+                            Showing {Math.min(20, filteredAttendanceData.length)} of {filteredAttendanceData.length} records
                           </span>
                         </div>
                         {filteredAttendanceData.slice(0, 20).map(record => <Card key={record.id} className="p-3 border border-gray-200 shadow-sm">
@@ -842,7 +859,7 @@ const AdminDashboard = () => {
                             </div>
                           </Card>)}
                         {filteredAttendanceData.length > 20 && <div className="text-center text-xs text-gray-500 py-2">
-                            Showing 20 of {filteredAttendanceData.length} records. Download PDF for full report.
+                            Showing {Math.min(20, filteredAttendanceData.length)} of {filteredAttendanceData.length} records. Download PDF for full report.
                           </div>}
                       </> : <>
                         <div className="flex items-center justify-between mb-3">

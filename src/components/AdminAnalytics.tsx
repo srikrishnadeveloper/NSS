@@ -8,154 +8,161 @@ import { ChartContainer, ChartTooltip, ChartTooltipContent } from '@/components/
 import { BarChart, Bar, LineChart, Line, PieChart, Pie, Cell, XAxis, YAxis, CartesianGrid, ResponsiveContainer, Area, AreaChart } from 'recharts';
 import { TrendingUp, TrendingDown, Users, DollarSign, Activity, Calendar, Download, ArrowLeft, Clock, MapPin, User } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
+import { getDemoAttendanceRecords } from '@/lib/demo-store';
 
-// Mock analytics data
-const revenueData = [
-  { month: 'Jan', revenue: 12400, students: 45, coaches: 8 },
-  { month: 'Feb', revenue: 13200, students: 52, coaches: 9 },
-  { month: 'Mar', revenue: 14800, students: 58, coaches: 10 },
-  { month: 'Apr', revenue: 16200, students: 64, coaches: 11 },
-  { month: 'May', revenue: 17500, students: 68, coaches: 12 },
-  { month: 'Jun', revenue: 18900, students: 72, coaches: 12 }
-];
+// Analytics are DERIVED from the same merged dataset the admin dashboard
+// shows (demo seed + real registrations/payments/attendance in the demo
+// store). Nothing here is fabricated: a number on this page must be
+// computable from the underlying records, and series that the data cannot
+// support collapse honestly instead of showing invented history.
 
-const sportDistribution = [
-  { sport: 'Soccer', students: 28, revenue: 8400, color: '#ef4444' },
-  { sport: 'Basketball', students: 22, revenue: 6600, color: '#3b82f6' },
-  { sport: 'Tennis', students: 15, revenue: 4500, color: '#10b981' },
-  { sport: 'Swimming', students: 18, revenue: 5400, color: '#f59e0b' }
-];
+interface AnalyticsStudent {
+  id: number | string;
+  name: string;
+  sport: string;
+  paymentStatus?: string;
+  group?: string;
+  createdAt?: string;
+}
+interface AnalyticsPaymentLog {
+  id: number | string;
+  studentName: string;
+  amount: string;
+  status: string;
+  date: string;
+  method?: string;
+}
 
-const paymentTrends = [
-  { month: 'Jan', successful: 85, not_paid: 8, pending: 7 },
-  { month: 'Feb', successful: 88, not_paid: 6, pending: 6 },
-  { month: 'Mar', successful: 92, not_paid: 4, pending: 4 },
-  { month: 'Apr', successful: 89, not_paid: 7, pending: 4 },
-  { month: 'May', successful: 94, not_paid: 3, pending: 3 },
-  { month: 'Jun', successful: 96, not_paid: 2, pending: 2 }
-];
+const SPORT_COLORS = ['#ef4444', '#3b82f6', '#10b981', '#f59e0b', '#8b5cf6', '#ec4899'];
 
-// Extended coach performance data (40 coaches)
-const coachPerformance = [
-  { id: 1, name: 'Coach Michael', students: 28, retention: 95, rating: 4.8, sport: 'Soccer' },
-  { id: 2, name: 'Coach Sarah', students: 22, retention: 92, rating: 4.7, sport: 'Basketball' },
-  { id: 3, name: 'Coach David', students: 15, retention: 88, rating: 4.6, sport: 'Tennis' },
-  { id: 4, name: 'Coach Lisa', students: 18, retention: 94, rating: 4.9, sport: 'Swimming' },
-  { id: 5, name: 'Coach James', students: 25, retention: 90, rating: 4.5, sport: 'Soccer' },
-  { id: 6, name: 'Coach Emma', students: 20, retention: 93, rating: 4.8, sport: 'Basketball' },
-  { id: 7, name: 'Coach Ryan', students: 17, retention: 87, rating: 4.4, sport: 'Tennis' },
-  { id: 8, name: 'Coach Maria', students: 23, retention: 96, rating: 4.9, sport: 'Swimming' },
-  { id: 9, name: 'Coach Alex', students: 19, retention: 89, rating: 4.6, sport: 'Soccer' },
-  { id: 10, name: 'Coach Sophie', students: 21, retention: 91, rating: 4.7, sport: 'Basketball' },
-  { id: 11, name: 'Coach Daniel', students: 16, retention: 85, rating: 4.3, sport: 'Tennis' },
-  { id: 12, name: 'Coach Anna', students: 24, retention: 97, rating: 5.0, sport: 'Swimming' },
-  { id: 13, name: 'Coach Kevin', students: 26, retention: 88, rating: 4.5, sport: 'Soccer' },
-  { id: 14, name: 'Coach Rachel', students: 18, retention: 94, rating: 4.8, sport: 'Basketball' },
-  { id: 15, name: 'Coach Tom', students: 14, retention: 86, rating: 4.4, sport: 'Tennis' },
-  { id: 16, name: 'Coach Grace', students: 22, retention: 95, rating: 4.9, sport: 'Swimming' },
-  { id: 17, name: 'Coach Mark', students: 27, retention: 89, rating: 4.6, sport: 'Soccer' },
-  { id: 18, name: 'Coach Julia', students: 19, retention: 92, rating: 4.7, sport: 'Basketball' },
-  { id: 19, name: 'Coach Chris', students: 13, retention: 84, rating: 4.2, sport: 'Tennis' },
-  { id: 20, name: 'Coach Nina', students: 25, retention: 98, rating: 5.0, sport: 'Swimming' },
-  { id: 21, name: 'Coach Ben', students: 23, retention: 87, rating: 4.5, sport: 'Soccer' },
-  { id: 22, name: 'Coach Kate', students: 17, retention: 93, rating: 4.8, sport: 'Basketball' },
-  { id: 23, name: 'Coach Luke', students: 15, retention: 85, rating: 4.3, sport: 'Tennis' },
-  { id: 24, name: 'Coach Zoe', students: 21, retention: 96, rating: 4.9, sport: 'Swimming' },
-  { id: 25, name: 'Coach Matt', students: 24, retention: 88, rating: 4.4, sport: 'Soccer' },
-  { id: 26, name: 'Coach Lily', students: 16, retention: 91, rating: 4.6, sport: 'Basketball' },
-  { id: 27, name: 'Coach Jake', students: 12, retention: 83, rating: 4.1, sport: 'Tennis' },
-  { id: 28, name: 'Coach Mia', students: 20, retention: 94, rating: 4.7, sport: 'Swimming' },
-  { id: 29, name: 'Coach Sam', students: 22, retention: 86, rating: 4.3, sport: 'Soccer' },
-  { id: 30, name: 'Coach Chloe', students: 18, retention: 89, rating: 4.5, sport: 'Basketball' },
-  { id: 31, name: 'Coach Noah', students: 11, retention: 82, rating: 4.0, sport: 'Tennis' },
-  { id: 32, name: 'Coach Ella', students: 19, retention: 93, rating: 4.8, sport: 'Swimming' },
-  { id: 33, name: 'Coach Owen', students: 21, retention: 85, rating: 4.2, sport: 'Soccer' },
-  { id: 34, name: 'Coach Ava', students: 15, retention: 90, rating: 4.6, sport: 'Basketball' },
-  { id: 35, name: 'Coach Ethan', students: 10, retention: 81, rating: 3.9, sport: 'Tennis' },
-  { id: 36, name: 'Coach Maya', students: 17, retention: 92, rating: 4.7, sport: 'Swimming' },
-  { id: 37, name: 'Coach Leo', students: 20, retention: 84, rating: 4.1, sport: 'Soccer' },
-  { id: 38, name: 'Coach Nora', students: 14, retention: 88, rating: 4.4, sport: 'Basketball' },
-  { id: 39, name: 'Coach Ian', students: 9, retention: 80, rating: 3.8, sport: 'Tennis' },
-  { id: 40, name: 'Coach Ruby', students: 16, retention: 91, rating: 4.5, sport: 'Swimming' }
-];
-
-const attendanceData = [
-  { date: '2024-01-01', present: 65, absent: 8, late: 4 },
-  { date: '2024-01-02', present: 68, absent: 6, late: 3 },
-  { date: '2024-01-03', present: 71, absent: 4, late: 2 },
-  { date: '2024-01-04', present: 69, absent: 5, late: 3 },
-  { date: '2024-01-05', present: 72, absent: 3, late: 2 },
-  { date: '2024-01-06', present: 70, absent: 4, late: 3 },
-  { date: '2024-01-07', present: 73, absent: 2, late: 2 }
-];
-
-// Mock coach attendance data
-const coachAttendanceData = [
-  { date: '2024-01-01', present: 35, absent: 3, late: 2 },
-  { date: '2024-01-02', present: 37, absent: 2, late: 1 },
-  { date: '2024-01-03', present: 36, absent: 3, late: 1 },
-  { date: '2024-01-04', present: 38, absent: 1, late: 1 },
-  { date: '2024-01-05', present: 39, absent: 1, late: 0 },
-  { date: '2024-01-06', present: 37, absent: 2, late: 1 },
-  { date: '2024-01-07', present: 38, absent: 1, late: 1 }
-];
-
-// Generate detailed student attendance (40 students)
-const generateStudentAttendance = () => {
-  const students = [];
-  const sports = ['Soccer', 'Basketball', 'Tennis', 'Swimming'];
-  const firstNames = ['John', 'Sarah', 'Mike', 'Emma', 'Alex', 'Lisa', 'David', 'Sophie', 'Ryan', 'Anna'];
-  const lastNames = ['Smith', 'Johnson', 'Davis', 'Wilson', 'Brown', 'Chen', 'Garcia', 'Miller', 'Taylor', 'Anderson'];
-  
-  for (let i = 0; i < 40; i++) {
-    const firstName = firstNames[i % firstNames.length];
-    const lastName = lastNames[Math.floor(i / firstNames.length) % lastNames.length];
-    const present = Math.floor(Math.random() * 3) + 5; // 5-7 days
-    const absent = Math.floor(Math.random() * 3); // 0-2 days
-    const late = Math.floor(Math.random() * 2); // 0-1 days
-    const total = present + absent + late;
-    const attendanceRate = Math.round((present / total) * 100);
-    
-    students.push({
-      name: `${firstName} ${lastName}`,
-      sport: sports[i % sports.length],
-      present,
-      absent,
-      late,
-      attendanceRate
-    });
-  }
-  return students;
+const parseAmount = (amount: string): number => {
+  const n = parseFloat(String(amount).replace(/[^0-9.]/g, ''));
+  return Number.isFinite(n) ? n : 0;
 };
 
-// Generate detailed coach attendance (40 coaches)
-const generateCoachAttendance = () => {
-  const coaches = [];
-  const sports = ['Soccer', 'Basketball', 'Tennis', 'Swimming'];
-  
-  for (let i = 0; i < 40; i++) {
-    const present = Math.floor(Math.random() * 2) + 6; // 6-7 days
-    const absent = Math.floor(Math.random() * 2); // 0-1 days
-    const late = Math.floor(Math.random() * 2); // 0-1 days
-    const total = present + absent + late;
-    const attendanceRate = Math.round((present / total) * 100);
-    const avgHours = (Math.random() * 2 + 7).toFixed(1); // 7.0-9.0 hours
-    
-    coaches.push({
-      name: coachPerformance[i].name,
-      sport: sports[i % sports.length],
-      present,
-      absent,
-      late,
-      attendanceRate,
-      avgHours: parseFloat(avgHours)
-    });
-  }
-  return coaches;
-};
+const monthLabel = (d: Date) => d.toLocaleString('en-US', { month: 'short' });
 
-const studentAttendanceDetails = generateStudentAttendance();
-const coachAttendanceDetails = generateCoachAttendance();
+function deriveRevenueSeries(paidLogs: AnalyticsPaymentLog[]) {
+  // Group paid revenue by month across the span the records actually cover.
+  // No invented back-history: the series starts at the earliest real payment.
+  const byMonth = new Map<string, { sortKey: number; revenue: number }>();
+  for (const log of paidLogs) {
+    const d = new Date(log.date);
+    if (Number.isNaN(d.getTime())) continue;
+    const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+    const cur = byMonth.get(key) || { sortKey: d.getFullYear() * 100 + d.getMonth(), revenue: 0 };
+    cur.revenue += parseAmount(log.amount);
+    byMonth.set(key, cur);
+  }
+  return [...byMonth.entries()]
+    .sort((a, b) => a[1].sortKey - b[1].sortKey)
+    .map(([key, v]) => {
+      const [y, m] = key.split('-').map(Number);
+      return { month: monthLabel(new Date(y, m - 1, 1)), revenue: Math.round(v.revenue) };
+    });
+}
+
+function deriveSportDistribution(students: AnalyticsStudent[], paidLogs: AnalyticsPaymentLog[]) {
+  const revenueByStudent = new Map<string, number>();
+  for (const log of paidLogs) {
+    revenueByStudent.set(log.studentName, (revenueByStudent.get(log.studentName) || 0) + parseAmount(log.amount));
+  }
+  const bySport = new Map<string, { students: number; revenue: number }>();
+  for (const s of students) {
+    const cur = bySport.get(s.sport) || { students: 0, revenue: 0 };
+    cur.students += 1;
+    cur.revenue += revenueByStudent.get(s.name) || 0;
+    bySport.set(s.sport, cur);
+  }
+  return [...bySport.entries()].map(([sport, v], i) => ({
+    sport,
+    students: v.students,
+    revenue: Math.round(v.revenue),
+    color: SPORT_COLORS[i % SPORT_COLORS.length]
+  }));
+}
+
+function derivePaymentTrends(paymentLogs: AnalyticsPaymentLog[]) {
+  const byMonth = new Map<string, { sortKey: number; paid: number; notPaid: number; upcoming: number }>();
+  for (const log of paymentLogs) {
+    const d = new Date(log.date);
+    if (Number.isNaN(d.getTime())) continue;
+    const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+    const cur = byMonth.get(key) || { sortKey: d.getFullYear() * 100 + d.getMonth(), paid: 0, notPaid: 0, upcoming: 0 };
+    if (log.status === 'paid') cur.paid += 1;
+    else if (log.status === 'not_paid') cur.notPaid += 1;
+    else cur.upcoming += 1;
+    byMonth.set(key, cur);
+  }
+  return [...byMonth.entries()]
+    .sort((a, b) => a[1].sortKey - b[1].sortKey)
+    .map(([key, v]) => {
+      const [y, m] = key.split('-').map(Number);
+      const total = v.paid + v.notPaid + v.upcoming;
+      const pct = (n: number) => (total ? Math.round((n / total) * 100) : 0);
+      return { month: monthLabel(new Date(y, m - 1, 1)), successful: pct(v.paid), not_paid: pct(v.notPaid), pending: pct(v.upcoming) };
+    });
+}
+
+interface AttendanceRow {
+  id: string;
+  studentName: string;
+  date: string;
+  status: 'present' | 'absent' | 'late';
+  sport: string;
+  batch: string;
+  coach?: string;
+}
+
+function deriveDailyAttendance(records: AttendanceRow[]) {
+  const byDate = new Map<string, { present: number; absent: number; late: number }>();
+  for (const r of records) {
+    const cur = byDate.get(r.date) || { present: 0, absent: 0, late: 0 };
+    cur[r.status] += 1;
+    byDate.set(r.date, cur);
+  }
+  return [...byDate.entries()]
+    .sort((a, b) => a[0].localeCompare(b[0]))
+    .map(([date, v]) => ({ date, ...v }));
+}
+
+function deriveStudentAttendanceDetails(records: AttendanceRow[]) {
+  const byStudent = new Map<string, { sport: string; present: number; absent: number; late: number }>();
+  for (const r of records) {
+    const cur = byStudent.get(r.studentName) || { sport: r.sport, present: 0, absent: 0, late: 0 };
+    cur[r.status] += 1;
+    byStudent.set(r.studentName, cur);
+  }
+  return [...byStudent.entries()].map(([name, v]) => {
+    const total = v.present + v.absent + v.late;
+    return { name, sport: v.sport, present: v.present, absent: v.absent, late: v.late, attendanceRate: total ? Math.round((v.present / total) * 100) : 0 };
+  });
+}
+
+function deriveCoachDetails(records: AttendanceRow[]) {
+  // Coaches surface only through real submissions — no invented ratings.
+  const byCoach = new Map<string, { sport: string; sessions: Set<string>; present: number; absent: number; late: number }>();
+  for (const r of records) {
+    const coach = r.coach || 'Unassigned';
+    const cur = byCoach.get(coach) || { sport: r.sport, sessions: new Set<string>(), present: 0, absent: 0, late: 0 };
+    cur.sessions.add(r.date);
+    cur[r.status] += 1;
+    byCoach.set(coach, cur);
+  }
+  return [...byCoach.entries()].map(([name, v]) => {
+    const total = v.present + v.absent + v.late;
+    return {
+      name,
+      sport: v.sport,
+      present: v.present,
+      absent: v.absent,
+      late: v.late,
+      sessionsSubmitted: v.sessions.size,
+      attendanceRate: total ? Math.round((v.present / total) * 100) : 0
+    };
+  });
+}
+
 
 const chartConfig = {
   revenue: { label: 'Revenue', color: '#ef4444' },
@@ -169,28 +176,73 @@ const chartConfig = {
   pending: { label: 'Pending', color: '#f59e0b' }
 };
 
-interface AdminAnalyticsProps {
-  onBack: () => void;
+function deriveEnrollmentSeries(students: Array<{ createdAt?: string }>) {
+  const dated = students.filter(s => s.createdAt && !Number.isNaN(new Date(s.createdAt).getTime()));
+  const byMonth = new Map<string, { sortKey: number; count: number }>();
+  for (const s of dated) {
+    const d = new Date(s.createdAt as string);
+    const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+    const cur = byMonth.get(key) || { sortKey: d.getFullYear() * 100 + d.getMonth(), count: 0 };
+    cur.count += 1;
+    byMonth.set(key, cur);
+  }
+  let cumulative = 0;
+  return [...byMonth.entries()]
+    .sort((a, b) => a[1].sortKey - b[1].sortKey)
+    .map(([key, v]) => {
+      cumulative += v.count;
+      const [y, m] = key.split('-').map(Number);
+      return { month: monthLabel(new Date(y, m - 1, 1)), students: cumulative };
+    });
 }
 
-const AdminAnalytics = ({ onBack }: AdminAnalyticsProps) => {
+interface AdminAnalyticsProps {
+  onBack: () => void;
+  students: AnalyticsStudent[];
+  paymentLogs: AnalyticsPaymentLog[];
+}
+
+const AdminAnalytics = ({ onBack, students = [], paymentLogs = [] }: AdminAnalyticsProps) => {
   const [attendanceView, setAttendanceView] = React.useState<'student' | 'coach'>('student');
-  
-  const totalRevenue = revenueData.reduce((sum, item) => sum + item.revenue, 0);
-  const totalStudents = Math.max(...revenueData.map(item => item.students));
-  const revenueGrowth = ((revenueData[revenueData.length - 1].revenue - revenueData[0].revenue) / revenueData[0].revenue * 100).toFixed(1);
-  const totalPresentMarks = attendanceData.reduce((sum, item) => sum + item.present, 0);
-  const totalAttendanceMarks = attendanceData.reduce((sum, item) => sum + item.present + item.absent + item.late, 0);
-  const avgAttendance = totalAttendanceMarks ? (totalPresentMarks / totalAttendanceMarks * 100).toFixed(1) : '0.0';
+
+  // Every number on this page derives from the same records the rest of the
+  // admin sees. Attendance analytics read the real submission ledger only —
+  // seeded demo rows would fabricate rates the school never observed.
+  const attendanceRecords = React.useMemo(() => getDemoAttendanceRecords() as AttendanceRow[], []);
+  const paidLogs = React.useMemo(() => paymentLogs.filter(l => l.status === 'paid'), [paymentLogs]);
+
+  const revenueData = React.useMemo(() => deriveRevenueSeries(paidLogs), [paidLogs]);
+  const sportDistribution = React.useMemo(() => deriveSportDistribution(students, paidLogs), [students, paidLogs]);
+  const paymentTrends = React.useMemo(() => derivePaymentTrends(paymentLogs), [paymentLogs]);
+  const attendanceData = React.useMemo(() => deriveDailyAttendance(attendanceRecords), [attendanceRecords]);
+  const studentAttendanceDetails = React.useMemo(() => deriveStudentAttendanceDetails(attendanceRecords), [attendanceRecords]);
+  const coachDetails = React.useMemo(() => deriveCoachDetails(attendanceRecords), [attendanceRecords]);
+  const enrollmentData = React.useMemo(() => deriveEnrollmentSeries(students), [students]);
+
+  const totalRevenue = Math.round(paidLogs.reduce((sum, l) => sum + parseAmount(l.amount), 0));
+  const totalStudents = students.length;
+  const revenueGrowth = revenueData.length >= 2 && revenueData[0].revenue > 0
+    ? ((revenueData[revenueData.length - 1].revenue - revenueData[0].revenue) / revenueData[0].revenue * 100).toFixed(1)
+    : null;
+  const totalPresentMarks = attendanceRecords.filter(r => r.status === 'present').length;
+  const avgAttendance = attendanceRecords.length
+    ? (totalPresentMarks / attendanceRecords.length * 100).toFixed(1)
+    : null;
+  const paymentSuccessPct = paymentLogs.length
+    ? Math.round((paymentLogs.filter(l => l.status === 'paid').length / paymentLogs.length) * 100)
+    : 0;
 
   const exportAnalyticsCsv = () => {
     const lines = [
       'Section,Name/Month,Metric,Value',
+      ['Summary', 'Total Revenue', 'USD', String(totalRevenue)].join(','),
+      ['Summary', 'Active Students', 'count', String(totalStudents)].join(','),
       ...revenueData.map(row => `Revenue,${row.month},Revenue,${row.revenue}`),
-      ...revenueData.map(row => `Revenue,${row.month},Students,${row.students}`),
+      ...sportDistribution.map(row => `Sports,${row.sport},Students,${row.students}`),
+      ...sportDistribution.map(row => `Sports,${row.sport},Revenue,${row.revenue}`),
       ...paymentTrends.map(row => `Payments,${row.month},Successful %,${row.successful}`),
-      ...coachPerformance.slice(0, 10).map(row => `Coach Performance,${row.name},Retention %,${row.retention}`),
-      ...coachPerformance.slice(0, 10).map(row => `Coach Performance,${row.name},Rating,${row.rating}`)
+      ...coachDetails.map(row => `Coach Attendance,${row.name},Sessions Submitted,${row.sessionsSubmitted}`),
+      ...coachDetails.map(row => `Coach Attendance,${row.name},Present Rate %,${row.attendanceRate}`)
     ];
     const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8' });
     const url = URL.createObjectURL(blob);
@@ -205,8 +257,8 @@ const AdminAnalytics = ({ onBack }: AdminAnalyticsProps) => {
     <div className="nss-ops min-h-screen">
       <div className="container mx-auto px-3 py-4 max-w-7xl">
         {/* Header */}
-        <div className="flex items-center justify-between mb-6">
-          <div className="flex items-center space-x-3">
+        <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
+          <div className="flex items-center space-x-3 min-w-0">
             <Button 
               variant="outline" 
               size="sm" 
@@ -216,8 +268,8 @@ const AdminAnalytics = ({ onBack }: AdminAnalyticsProps) => {
               <ArrowLeft className="h-4 w-4" />
               <span>Back</span>
             </Button>
-            <div>
-              <h1 className="text-2xl md:text-3xl font-bold text-gray-900">Analytics Dashboard</h1>
+            <div className="min-w-0">
+              <h1 className="text-2xl md:text-3xl font-bold text-gray-900 truncate">Analytics Dashboard</h1>
               <p className="text-sm text-gray-600 mt-1">Comprehensive insights and performance metrics</p>
             </div>
           </div>
@@ -238,7 +290,7 @@ const AdminAnalytics = ({ onBack }: AdminAnalyticsProps) => {
               <div className="text-2xl font-bold">${totalRevenue.toLocaleString()}</div>
               <div className="flex items-center text-xs text-green-600">
                 <TrendingUp className="h-3 w-3 mr-1" />
-                +{revenueGrowth}% from last period
+                {revenueGrowth !== null ? `+${revenueGrowth}% from first recorded month` : 'first recorded month'}
               </div>
             </CardContent>
           </Card>
@@ -252,7 +304,7 @@ const AdminAnalytics = ({ onBack }: AdminAnalyticsProps) => {
               <div className="text-2xl font-bold">{totalStudents}</div>
               <div className="flex items-center text-xs text-green-600">
                 <TrendingUp className="h-3 w-3 mr-1" />
-                +12% this month
+                {students.length === 0 ? 'no students registered' : `${students.length} registered total`}
               </div>
             </CardContent>
           </Card>
@@ -263,10 +315,10 @@ const AdminAnalytics = ({ onBack }: AdminAnalyticsProps) => {
               <Activity className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">{avgAttendance}%</div>
+              <div className="text-2xl font-bold">{avgAttendance !== null ? `${avgAttendance}%` : '—'}</div>
               <div className="flex items-center text-xs text-green-600">
                 <TrendingUp className="h-3 w-3 mr-1" />
-                +3.2% this week
+                {attendanceRecords.length === 0 ? 'no attendance records yet' : `${attendanceRecords.length} records in ledger`}
               </div>
             </CardContent>
           </Card>
@@ -277,10 +329,10 @@ const AdminAnalytics = ({ onBack }: AdminAnalyticsProps) => {
               <Calendar className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">96%</div>
+              <div className="text-2xl font-bold">{paymentSuccessPct}%</div>
               <div className="flex items-center text-xs text-green-600">
                 <TrendingUp className="h-3 w-3 mr-1" />
-                +8% improvement
+                of {paymentLogs.length} payment records
               </div>
             </CardContent>
           </Card>
@@ -298,7 +350,7 @@ const AdminAnalytics = ({ onBack }: AdminAnalyticsProps) => {
 
           {/* Revenue Analytics */}
           <TabsContent value="revenue" className="space-y-4">
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 [&>*]:min-w-0">
               <Card>
                 <CardHeader>
                   <CardTitle>Revenue Trend</CardTitle>
@@ -362,7 +414,7 @@ const AdminAnalytics = ({ onBack }: AdminAnalyticsProps) => {
 
           {/* Student Analytics */}
           <TabsContent value="students" className="space-y-4">
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 [&>*]:min-w-0">
               <Card>
                 <CardHeader>
                   <CardTitle>Student Growth</CardTitle>
@@ -371,7 +423,7 @@ const AdminAnalytics = ({ onBack }: AdminAnalyticsProps) => {
                 <CardContent>
                   <ChartContainer config={chartConfig} className="h-[300px]">
                     <ResponsiveContainer width="100%" height="100%">
-                      <LineChart data={revenueData}>
+                      <LineChart data={enrollmentData}>
                         <CartesianGrid strokeDasharray="3 3" />
                         <XAxis dataKey="month" />
                         <YAxis />
@@ -413,14 +465,14 @@ const AdminAnalytics = ({ onBack }: AdminAnalyticsProps) => {
 
           {/* Attendance Analytics */}
           <TabsContent value="attendance" className="space-y-4">
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 [&>*]:min-w-0">
               <Card>
                 <CardHeader>
                   <div className="flex items-center justify-between">
                     <div>
                       <CardTitle>Attendance Trends</CardTitle>
                       <CardDescription>
-                        {attendanceView === 'student' ? 'Daily student attendance patterns' : 'Daily coach attendance patterns'}
+                        'Daily attendance patterns from real coach submissions'
                       </CardDescription>
                     </div>
                     <div className="flex items-center space-x-3">
@@ -440,7 +492,7 @@ const AdminAnalytics = ({ onBack }: AdminAnalyticsProps) => {
                 <CardContent>
                   <ChartContainer config={chartConfig} className="h-[300px]">
                     <ResponsiveContainer width="100%" height="100%">
-                      <AreaChart data={attendanceView === 'student' ? attendanceData : coachAttendanceData}>
+                      <AreaChart data={attendanceData}>
                         <CartesianGrid strokeDasharray="3 3" />
                         <XAxis dataKey="date" />
                         <YAxis />
@@ -478,12 +530,12 @@ const AdminAnalytics = ({ onBack }: AdminAnalyticsProps) => {
                     {attendanceView === 'student' ? 'Student' : 'Coach'} Attendance Summary
                   </CardTitle>
                   <CardDescription>
-                    Individual attendance records and rates (showing 10 of {attendanceView === 'student' ? studentAttendanceDetails.length : coachAttendanceDetails.length})
+                    Individual attendance records and rates (showing {Math.min(10, attendanceView === 'student' ? studentAttendanceDetails.length : coachDetails.length)} of {attendanceView === 'student' ? studentAttendanceDetails.length : coachDetails.length})
                   </CardDescription>
                 </CardHeader>
                 <CardContent>
                   <div className="space-y-4 max-h-[300px] overflow-y-auto">
-                    {(attendanceView === 'student' ? studentAttendanceDetails : coachAttendanceDetails).slice(0, 10).map((person, index) => (
+                    {(attendanceView === 'student' ? studentAttendanceDetails : coachDetails).slice(0, 10).map((person, index) => (
                       <div key={index} className="flex items-center justify-between p-4 border rounded-lg">
                         <div className="space-y-1">
                           <h3 className="font-semibold text-sm">{person.name}</h3>
@@ -491,10 +543,10 @@ const AdminAnalytics = ({ onBack }: AdminAnalyticsProps) => {
                             <Badge variant="outline" className="text-xs">
                               {person.sport}
                             </Badge>
-                            {attendanceView === 'coach' && 'avgHours' in person && (
+                            {attendanceView === 'coach' && 'sessionsSubmitted' in person && (
                               <div className="flex items-center space-x-1 text-xs text-gray-500">
                                 <Clock className="h-3 w-3" />
-                                <span>{person.avgHours}h avg</span>
+                                <span>{(person as { sessionsSubmitted: number }).sessionsSubmitted} sessions</span>
                               </div>
                             )}
                           </div>
@@ -584,28 +636,26 @@ const AdminAnalytics = ({ onBack }: AdminAnalyticsProps) => {
               <CardContent>
                 <div className="space-y-4 max-h-[400px] overflow-y-auto">
                   <div className="text-sm text-gray-600 mb-4">
-                    Showing 10 of {coachPerformance.length} coaches
+                    {coachDetails.length === 0
+                      ? 'No coach attendance submissions yet — this panel fills in as coaches submit attendance.'
+                      : `Showing ${Math.min(10, coachDetails.length)} of ${coachDetails.length} coaches`}
                   </div>
-                  {coachPerformance.slice(0, 10).map((coach, index) => (
+                  {coachDetails.slice(0, 10).map((coach, index) => (
                     <div key={index} className="flex items-center justify-between p-4 border rounded-lg">
                       <div>
                         <h3 className="font-semibold">{coach.name}</h3>
                         <div className="flex items-center space-x-2 mt-1">
-                          <p className="text-sm text-gray-600">{coach.students} students</p>
+                          <p className="text-sm text-gray-600">{coach.sessionsSubmitted} sessions submitted</p>
                           <Badge variant="outline" className="text-xs">{coach.sport}</Badge>
                         </div>
                       </div>
                       <div className="flex items-center space-x-4">
                           <div className="text-center">
-                            <div className="text-sm font-medium">{coach.retention}%</div>
-                            <div className="text-xs text-gray-500">Retention</div>
+                            <div className="text-sm font-medium">{coach.attendanceRate}%</div>
+                            <div className="text-xs text-gray-500">Present rate</div>
                           </div>
-                          <div className="text-center">
-                            <div className="text-sm font-medium">{coach.rating}/5</div>
-                            <div className="text-xs text-gray-500">Rating</div>
-                          </div>
-                          <Badge variant={coach.retention > 90 ? "default" : "secondary"}>
-                            {coach.retention > 90 ? "Excellent" : "Good"}
+                          <Badge variant={coach.attendanceRate > 90 ? "default" : "secondary"}>
+                            {coach.attendanceRate > 90 ? "Excellent" : "Good"}
                           </Badge>
                       </div>
                     </div>
