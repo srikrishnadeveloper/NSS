@@ -222,6 +222,7 @@ const AdminDashboard = () => {
     from: new Date(),
     to: new Date()
   });
+  const [expandedTables, setExpandedTables] = useState<Record<string, boolean>>({});
   const [isStartDatePickerOpen, setIsStartDatePickerOpen] = useState(false);
   const [isEndDatePickerOpen, setIsEndDatePickerOpen] = useState(false);
 
@@ -571,8 +572,17 @@ const AdminDashboard = () => {
               </CardHeader>
               <CardContent className="space-y-3 px-3 sm:px-6">
                 <div className="text-xs text-gray-500 mb-3">
-                  Showing {Math.min(10, students.length)} of {students.length} students
+                  Showing {Math.min(expandedTables['students'] ? students.length : 10, students.length)} of {students.length} students
                 </div>
+                {students.length > 10 && (
+                  <button
+                    type="button"
+                    className="text-xs text-blue-600 hover:text-blue-800 font-medium mb-3"
+                    onClick={() => setExpandedTables(prev => ({ ...prev, ['students']: !prev['students'] }))}
+                  >
+                    {expandedTables['students'] ? 'Show less' : `Show all ${students.length}`}
+                  </button>
+                )}
 
                 <div className="hidden lg:block overflow-hidden rounded-lg border border-gray-200 bg-white">
                   <table className="w-full text-sm">
@@ -587,7 +597,7 @@ const AdminDashboard = () => {
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-100">
-                      {students.slice(0, 10).map(student => (
+                      {students.slice(0, expandedTables['students'] ? undefined : 10).map(student => (
                         <tr key={`table-${student.id}`} className="transition-colors hover:bg-blue-50/40">
                           <td className="px-4 py-3 font-medium text-slate-900">{student.name}</td>
                           <td className="px-4 py-3 text-slate-600">{student.sport}</td>
@@ -607,7 +617,7 @@ const AdminDashboard = () => {
                 </div>
 
                 <div className="space-y-3 lg:hidden">
-                {students.slice(0, 10).map(student => <Card key={student.id} className="p-3 border border-gray-200 shadow-sm">
+                {students.slice(0, expandedTables['students'] ? undefined : 10).map(student => <Card key={student.id} className="p-3 border border-gray-200 shadow-sm">
                     <div className="flex justify-between items-start mb-3">
                       <h3 className="font-semibold text-gray-900 text-sm pr-2">{student.name}</h3>
                       {getPaymentStatusBadge(student.paymentStatus)}
@@ -659,8 +669,17 @@ const AdminDashboard = () => {
               </CardHeader>
               <CardContent className="space-y-3 px-3 sm:px-6">
                 <div className="text-xs text-gray-500 mb-3">
-                  Showing {Math.min(10, paymentLogs.length)} of {paymentLogs.length} payment records
+                  Showing {Math.min(expandedTables['paymentLogs'] ? paymentLogs.length : 10, paymentLogs.length)} of {paymentLogs.length} payment records
                 </div>
+                {paymentLogs.length > 10 && (
+                  <button
+                    type="button"
+                    className="text-xs text-blue-600 hover:text-blue-800 font-medium mb-3"
+                    onClick={() => setExpandedTables(prev => ({ ...prev, ['paymentLogs']: !prev['paymentLogs'] }))}
+                  >
+                    {expandedTables['paymentLogs'] ? 'Show less' : `Show all ${paymentLogs.length}`}
+                  </button>
+                )}
 
                 <div className="hidden lg:block overflow-hidden rounded-lg border border-gray-200 bg-white">
                   <table className="w-full text-sm">
@@ -674,7 +693,7 @@ const AdminDashboard = () => {
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-100">
-                      {paymentLogs.slice(0, 10).map(log => (
+                      {paymentLogs.slice(0, expandedTables['paymentLogs'] ? undefined : 10).map(log => (
                         <tr key={`payment-table-${log.id}`} className="transition-colors hover:bg-blue-50/40">
                           <td className="px-4 py-3 font-medium text-slate-900">{log.studentName}</td>
                           <td className="px-4 py-3 font-semibold text-emerald-700">{log.amount}</td>
@@ -688,7 +707,7 @@ const AdminDashboard = () => {
                 </div>
 
                 <div className="space-y-3 lg:hidden">
-                {paymentLogs.slice(0, 10).map(log => <Card key={log.id} className="p-3 border border-gray-200 shadow-sm">
+                {paymentLogs.slice(0, expandedTables['paymentLogs'] ? undefined : 10).map(log => <Card key={log.id} className="p-3 border border-gray-200 shadow-sm">
                     <div className="flex justify-between items-start mb-3">
                       <h3 className="font-semibold text-gray-900 text-sm pr-2">{log.studentName}</h3>
                       {getPaymentStatusBadge(log.status)}
@@ -725,7 +744,7 @@ const AdminDashboard = () => {
               </CardHeader>
               <CardContent className="space-y-3 px-3 sm:px-6">
 
-                {whatsappLogs.slice(0, 10).map(log => <Card key={log.id} className="p-3 border border-gray-200 shadow-sm">
+                {whatsappLogs.slice(0, expandedTables['whatsappLogs'] ? undefined : 10).map(log => <Card key={log.id} className="p-3 border border-gray-200 shadow-sm">
                     <div className="flex justify-between items-start mb-3">
                       <h3 className="font-semibold text-gray-900 text-sm pr-2">{log.studentName}</h3>
                       <Badge variant={log.status === 'delivered' ? 'default' : 'secondary'} className="text-xs">
@@ -839,7 +858,7 @@ const AdminDashboard = () => {
                             Showing {Math.min(20, filteredAttendanceData.length)} of {filteredAttendanceData.length} records
                           </span>
                         </div>
-                        {filteredAttendanceData.slice(0, 20).map(record => <Card key={record.id} className="p-3 border border-gray-200 shadow-sm">
+                        {filteredAttendanceData.slice(0, expandedTables['attendance'] ? undefined : 20).map(record => <Card key={record.id} className="p-3 border border-gray-200 shadow-sm">
                             <div className="flex justify-between items-start mb-3">
                               <div>
                                 <h3 className="font-semibold text-gray-900 text-sm">{record.studentName}</h3>
