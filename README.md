@@ -29,7 +29,7 @@ This project was scaffolded with [Lovable](https://lovable.dev) and can be edite
 
 ## Demo continuity layer
 
-The current prototype is frontend-only, so demo registrations are stored explicitly in browser `localStorage` under `nss-demo-*` keys. This makes the review workflow continuous without pretending to be a production backend:
+The current prototype is frontend-only, so demo registrations are stored explicitly in browser `localStorage` under `nss-demo-*` keys. This makes the review workflow continuous without pretending to be a production backend. The registration form validates the full child profile, but the demo deliberately keeps only operational continuity fields (student name, parent contact, sport, group/batch, school and generated credentials) in browser storage; sensitive profile details such as birth date, address, body measurements, sex, nationality and school type are not added to `localStorage`:
 
 1. An admin registers a student and receives generated parent credentials.
 2. The student appears in admin student, payment-invoice and WhatsApp-onboarding views.

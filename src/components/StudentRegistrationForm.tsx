@@ -13,25 +13,49 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { registerStudent } from '@/lib/demo-store';
+import {
+  ageBatchError,
+  validateDateOfBirth,
+  validateHeightCm,
+  validateParentPhone,
+  validateWeightKg,
+} from '@/lib/registration-validation';
 
 interface StudentRegistrationFormProps {
   onBack: () => void;
   onSuccess: (parentCredentials: { username: string; password: string }) => void;
 }
 
+const validatedText = (validator: (value: string) => string | null) =>
+  z.string().trim().superRefine((value, context) => {
+    const message = validator(value);
+    if (message) {
+      context.addIssue({ code: z.ZodIssueCode.custom, message });
+    }
+  });
+
 const formSchema = z.object({
-  studentName: z.string().min(1, 'Student name is required'),
-  dateOfBirth: z.string().min(1, 'Date of birth is required').regex(/^\d{2}\/\d{2}\/\d{4}$/, 'Date must be in dd/mm/yyyy format'),
-  address: z.string().min(1, 'Address is required'),
-  parentNumber: z.string().min(1, 'Parent number is required'),
-  weight: z.string().min(1, 'Weight is required'),
-  height: z.string().min(1, 'Height is required'),
+  studentName: z.string().trim().min(2, 'Enter the student name').max(100, 'Use 100 characters or fewer'),
+  dateOfBirth: validatedText(validateDateOfBirth),
+  address: z.string().trim().min(2, 'Address is required').max(300, 'Use 300 characters or fewer'),
+  parentNumber: validatedText(validateParentPhone),
+  weight: validatedText(validateWeightKg),
+  height: validatedText(validateHeightCm),
   interestedGame: z.string().min(1, 'Please select a sport/game'),
   governmentSchool: z.string().min(1, 'Please select Yes or No'),
-  schoolName: z.string().min(1, 'School name is required'),
+  schoolName: z.string().trim().min(2, 'School name is required').max(140, 'Use 140 characters or fewer'),
   sex: z.string().min(1, 'Please select gender'),
-  nationality: z.string().min(1, 'Nationality is required'),
+  nationality: z.string().trim().min(2, 'Nationality is required').max(80, 'Use 80 characters or fewer'),
   groupBatch: z.string().min(1, 'Please select group/batch')
+}).superRefine((data, context) => {
+  const message = ageBatchError(data.dateOfBirth, data.groupBatch);
+  if (message) {
+    context.addIssue({
+      code: z.ZodIssueCode.custom,
+      message,
+      path: ['groupBatch'],
+    });
+  }
 });
 
 type FormData = z.infer<typeof formSchema>;
@@ -98,7 +122,7 @@ const StudentRegistrationForm = ({ onBack, onSuccess }: StudentRegistrationFormP
               <UserPlus className="h-5 w-5 mr-2 text-primary" />
               Add New Student
             </CardTitle>
-            <CardDescription>Please fill in all the required information</CardDescription>
+            <CardDescription>Required for eligibility, placement, safeguarding and parent communication</CardDescription>
           </CardHeader>
           <CardContent className="px-6 pb-6">
             <Form {...form}>
@@ -339,6 +363,10 @@ const StudentRegistrationForm = ({ onBack, onSuccess }: StudentRegistrationFormP
                     />
                   </div>
                 </div>
+
+                <p className="text-xs leading-5 text-muted-foreground">
+                  Demo privacy boundary: the full child profile is validated here, but this frontend-only demo keeps only roster, sport, batch, school and parent-contact continuity fields in browser storage.
+                </p>
 
                 <Button type="submit" className="w-full h-12 text-base font-medium mt-8">
                   Register Student
