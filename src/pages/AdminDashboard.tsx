@@ -585,7 +585,7 @@ const AdminDashboard = () => {
                     <CardTitle className="text-base sm:text-lg">Student Management</CardTitle>
 
                   </div>
-                  <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:items-center">
+                  <div className="flex w-full flex-col-reverse gap-2 sm:w-auto sm:flex-row sm:items-center">
                     <AlertDialog>
                       <AlertDialogTrigger asChild>
                         <Button variant="outline" size="sm" className="w-full border-red-200 text-red-700 hover:bg-red-50 hover:text-red-800 sm:w-auto">
