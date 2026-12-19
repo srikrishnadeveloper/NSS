@@ -472,7 +472,7 @@ const AdminAnalytics = ({ onBack, students = [], paymentLogs = [] }: AdminAnalyt
                     <div>
                       <CardTitle>Attendance Trends</CardTitle>
                       <CardDescription>
-                        'Daily attendance patterns from real coach submissions'
+                        Daily attendance patterns from real coach submissions
                       </CardDescription>
                     </div>
                     <div className="flex items-center space-x-3">
