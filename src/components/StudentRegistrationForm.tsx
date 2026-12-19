@@ -35,17 +35,17 @@ const validatedText = (validator: (value: string) => string | null) =>
   });
 
 const formSchema = z.object({
-  studentName: z.string().trim().min(2, 'Enter the student name').max(100, 'Use 100 characters or fewer'),
+  studentName: z.string().trim().min(1, 'Student name is required').max(100, 'Use 100 characters or fewer'),
   dateOfBirth: validatedText(validateDateOfBirth),
-  address: z.string().trim().min(2, 'Address is required').max(300, 'Use 300 characters or fewer'),
+  address: z.string().trim().min(1, 'Address is required').max(300, 'Use 300 characters or fewer'),
   parentNumber: validatedText(validateParentPhone),
   weight: validatedText(validateWeightKg),
   height: validatedText(validateHeightCm),
   interestedGame: z.string().min(1, 'Please select a sport/game'),
   governmentSchool: z.string().min(1, 'Please select Yes or No'),
-  schoolName: z.string().trim().min(2, 'School name is required').max(140, 'Use 140 characters or fewer'),
+  schoolName: z.string().trim().min(1, 'School name is required').max(140, 'Use 140 characters or fewer'),
   sex: z.string().min(1, 'Please select gender'),
-  nationality: z.string().trim().min(2, 'Nationality is required').max(80, 'Use 80 characters or fewer'),
+  nationality: z.string().trim().min(1, 'Nationality is required').max(80, 'Use 80 characters or fewer'),
   groupBatch: z.string().min(1, 'Please select group/batch')
 }).superRefine((data, context) => {
   const message = ageBatchError(data.dateOfBirth, data.groupBatch);
