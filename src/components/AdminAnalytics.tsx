@@ -35,14 +35,14 @@ interface AnalyticsPaymentLog {
 
 const SPORT_COLORS = ['#ef4444', '#3b82f6', '#10b981', '#f59e0b', '#8b5cf6', '#ec4899'];
 
-const parseAmount = (amount: string): number => {
+export const parseAmount = (amount: string): number => {
   const n = parseFloat(String(amount).replace(/[^0-9.]/g, ''));
   return Number.isFinite(n) ? n : 0;
 };
 
 const monthLabel = (d: Date) => d.toLocaleString('en-US', { month: 'short' });
 
-function deriveRevenueSeries(paidLogs: AnalyticsPaymentLog[]) {
+export function deriveRevenueSeries(paidLogs: AnalyticsPaymentLog[]) {
   // Group paid revenue by month across the span the records actually cover.
   // No invented back-history: the series starts at the earliest real payment.
   const byMonth = new Map<string, { sortKey: number; revenue: number }>();
@@ -62,7 +62,7 @@ function deriveRevenueSeries(paidLogs: AnalyticsPaymentLog[]) {
     });
 }
 
-function deriveSportDistribution(students: AnalyticsStudent[], paidLogs: AnalyticsPaymentLog[]) {
+export function deriveSportDistribution(students: AnalyticsStudent[], paidLogs: AnalyticsPaymentLog[]) {
   const revenueByStudent = new Map<string, number>();
   for (const log of paidLogs) {
     revenueByStudent.set(log.studentName, (revenueByStudent.get(log.studentName) || 0) + parseAmount(log.amount));
@@ -82,7 +82,7 @@ function deriveSportDistribution(students: AnalyticsStudent[], paidLogs: Analyti
   }));
 }
 
-function derivePaymentTrends(paymentLogs: AnalyticsPaymentLog[]) {
+export function derivePaymentTrends(paymentLogs: AnalyticsPaymentLog[]) {
   const byMonth = new Map<string, { sortKey: number; paid: number; notPaid: number; upcoming: number }>();
   for (const log of paymentLogs) {
     const d = new Date(log.date);
@@ -114,7 +114,7 @@ interface AttendanceRow {
   coach?: string;
 }
 
-function deriveDailyAttendance(records: AttendanceRow[]) {
+export function deriveDailyAttendance(records: AttendanceRow[]) {
   const byDate = new Map<string, { present: number; absent: number; late: number }>();
   for (const r of records) {
     const cur = byDate.get(r.date) || { present: 0, absent: 0, late: 0 };
@@ -126,7 +126,7 @@ function deriveDailyAttendance(records: AttendanceRow[]) {
     .map(([date, v]) => ({ date, ...v }));
 }
 
-function deriveStudentAttendanceDetails(records: AttendanceRow[]) {
+export function deriveStudentAttendanceDetails(records: AttendanceRow[]) {
   const byStudent = new Map<string, { sport: string; present: number; absent: number; late: number }>();
   for (const r of records) {
     const cur = byStudent.get(r.studentName) || { sport: r.sport, present: 0, absent: 0, late: 0 };
@@ -139,7 +139,7 @@ function deriveStudentAttendanceDetails(records: AttendanceRow[]) {
   });
 }
 
-function deriveCoachDetails(records: AttendanceRow[]) {
+export function deriveCoachDetails(records: AttendanceRow[]) {
   // Coaches surface only through real submissions — no invented ratings.
   const byCoach = new Map<string, { sport: string; sessions: Set<string>; present: number; absent: number; late: number }>();
   for (const r of records) {
@@ -176,7 +176,7 @@ const chartConfig = {
   pending: { label: 'Pending', color: '#f59e0b' }
 };
 
-function deriveEnrollmentSeries(students: Array<{ createdAt?: string }>) {
+export function deriveEnrollmentSeries(students: Array<{ createdAt?: string }>) {
   const dated = students.filter(s => s.createdAt && !Number.isNaN(new Date(s.createdAt).getTime()));
   const byMonth = new Map<string, { sortKey: number; count: number }>();
   for (const s of dated) {
