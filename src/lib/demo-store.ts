@@ -85,6 +85,37 @@ function write<T>(key: string, rows: T[]) {
   localStorage.setItem(key, JSON.stringify(rows));
 }
 
+const STUDENT_CONTINUITY_KEYS = [
+  'id',
+  'rollNumber',
+  'name',
+  'sport',
+  'group',
+  'batch',
+  'parentContact',
+  'paymentStatus',
+  'feePlan',
+  'username',
+  'passwordVerifier',
+  'password',
+  'schoolName',
+  'createdAt',
+] as const;
+
+function pickStudentContinuity(student: DemoStudent) {
+  const source = student as unknown as Record<string, unknown>;
+  const next: Record<string, unknown> = {};
+  for (const key of STUDENT_CONTINUITY_KEYS) {
+    if (Object.prototype.hasOwnProperty.call(source, key)) next[key] = source[key];
+  }
+  return next as DemoStudent;
+}
+
+function hasNonContinuityKeys(student: DemoStudent) {
+  return Object.keys(student as unknown as Record<string, unknown>)
+    .some(key => !(STUDENT_CONTINUITY_KEYS as readonly string[]).includes(key));
+}
+
 function titleCase(value: string) {
   return value.replace(/[-_]/g, ' ').replace(/\w\S*/g, part => part.charAt(0).toUpperCase() + part.slice(1));
 }
@@ -208,18 +239,21 @@ function syncStudentPaymentStatus(studentName: string) {
 
 export async function migrateLegacyParentCredentials() {
   const students = getRegisteredStudents();
-  let changed = false;
-  const next = [] as DemoStudent[];
+  const continuityRows = students.map(pickStudentContinuity);
+  let changed = students.some(hasNonContinuityKeys);
 
-  for (const student of students) {
-    if (!student.password) {
-      next.push(student);
+  if (changed) write(STUDENTS_KEY, continuityRows);
+
+  const next = [] as DemoStudent[];
+  for (const continuity of continuityRows) {
+    if (!continuity.password) {
+      next.push(continuity);
       continue;
     }
-    const passwordVerifier = await createPasswordVerifier(student.password);
-    const legacy = { ...student };
-    delete legacy.password;
-    next.push({ ...legacy, passwordVerifier });
+
+    const passwordVerifier = await createPasswordVerifier(continuity.password);
+    delete continuity.password;
+    next.push({ ...continuity, passwordVerifier });
     changed = true;
   }
 

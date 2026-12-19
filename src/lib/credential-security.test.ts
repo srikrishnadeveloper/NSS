@@ -86,6 +86,14 @@ describe('generated parent credential security', () => {
         password: 'legacy-secret',
         schoolName: 'Legacy School',
         createdAt: '2026-01-01T00:00:00.000Z',
+        dateOfBirth: '01/01/2016',
+        address: 'Legacy child address',
+        weight: '30',
+        height: '130',
+        governmentSchool: 'yes',
+        sex: 'female',
+        nationality: 'Indian',
+        unexpectedLegacyField: 'must not survive',
       },
     ]));
 
@@ -94,7 +102,19 @@ describe('generated parent credential security', () => {
     const [stored] = storedStudents();
     expect(stored.password).toBeUndefined();
     expect(stored.passwordVerifier?.algorithm).toBe('pbkdf2-hmac-sha256');
+    expect(stored).not.toHaveProperty('dateOfBirth');
+    expect(stored).not.toHaveProperty('address');
+    expect(stored).not.toHaveProperty('weight');
+    expect(stored).not.toHaveProperty('height');
+    expect(stored).not.toHaveProperty('governmentSchool');
+    expect(stored).not.toHaveProperty('sex');
+    expect(stored).not.toHaveProperty('nationality');
+    expect(stored).not.toHaveProperty('unexpectedLegacyField');
+    expect(stored.rollNumber).toBe('S100');
+    expect(stored.parentContact).toBe('+91 90000 00001');
+    expect(stored.feePlan).toBe('Monthly - $150');
     expect(JSON.stringify(stored)).not.toContain('legacy-secret');
+    expect(JSON.stringify(stored)).not.toContain('Legacy child address');
     expect((await findRegisteredParent('parent_legacy', 'legacy-secret'))?.id).toBe('legacy-student');
     expect(await findRegisteredParent('parent_legacy', 'not-legacy-secret')).toBeUndefined();
   });
