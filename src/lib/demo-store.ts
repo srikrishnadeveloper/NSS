@@ -1,3 +1,5 @@
+import { createPasswordVerifier, verifyPasswordVerifier, type PasswordVerifier } from './credential-security';
+
 export interface StudentRegistrationInput {
   studentName: string;
   parentNumber: string;
@@ -17,7 +19,8 @@ export interface DemoStudent {
   paymentStatus: 'paid' | 'not_paid' | 'upcoming';
   feePlan: string;
   username: string;
-  password: string;
+  passwordVerifier?: PasswordVerifier;
+  password?: string; // legacy plaintext rows migrate away from this field
   schoolName: string;
   createdAt: string;
 }
@@ -118,10 +121,11 @@ export function getSharedActivities() {
   return read<DemoActivity>(ACTIVITIES_KEY);
 }
 
-export function registerStudent(input: StudentRegistrationInput, credentials: { username: string; password: string }) {
+export async function registerStudent(input: StudentRegistrationInput, credentials: { username: string; password: string }) {
   const students = getRegisteredStudents();
   const createdAt = new Date().toISOString();
   const sport = titleCase(input.interestedGame);
+  const passwordVerifier = await createPasswordVerifier(credentials.password);
   const student: DemoStudent = {
     id: `stu-${Date.now().toString(36)}`,
     rollNumber: `S${String(101 + students.length).padStart(3, '0')}`,
@@ -133,7 +137,7 @@ export function registerStudent(input: StudentRegistrationInput, credentials: { 
     paymentStatus: 'upcoming',
     feePlan: feeForSport(input.interestedGame),
     username: credentials.username,
-    password: credentials.password,
+    passwordVerifier,
     schoolName: input.schoolName,
     createdAt,
   };
@@ -202,8 +206,39 @@ function syncStudentPaymentStatus(studentName: string) {
   write(STUDENTS_KEY, next);
 }
 
-export function findRegisteredParent(username: string, password: string) {
-  return getRegisteredStudents().find(student => student.username === username && student.password === password);
+export async function migrateLegacyParentCredentials() {
+  const students = getRegisteredStudents();
+  let changed = false;
+  const next = [] as DemoStudent[];
+
+  for (const student of students) {
+    if (!student.password) {
+      next.push(student);
+      continue;
+    }
+    const passwordVerifier = await createPasswordVerifier(student.password);
+    const legacy = { ...student };
+    delete legacy.password;
+    next.push({ ...legacy, passwordVerifier });
+    changed = true;
+  }
+
+  if (changed) write(STUDENTS_KEY, next);
+}
+
+export async function findRegisteredParent(username: string, password: string) {
+  const student = getRegisteredStudents().find(row => row.username === username);
+  if (!student) return undefined;
+
+  if (student.password) {
+    if (student.password !== password) return undefined;
+    await migrateLegacyParentCredentials();
+    return getRegisteredStudents().find(row => row.id === student.id);
+  }
+
+  if (!student.passwordVerifier) return undefined;
+  const valid = await verifyPasswordVerifier(password, student.passwordVerifier);
+  return valid ? student : undefined;
 }
 
 export function setActiveParentStudent(studentId: string) {

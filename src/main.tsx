@@ -1,6 +1,7 @@
 import React from 'react'
 import { createRoot } from 'react-dom/client'
 import App from './App.tsx'
+import { migrateLegacyParentCredentials } from './lib/demo-store'
 import './index.css'
 
 const container = document.getElementById("root");
@@ -14,3 +15,5 @@ root.render(
     <App />
   </React.StrictMode>
 );
+
+void migrateLegacyParentCredentials();

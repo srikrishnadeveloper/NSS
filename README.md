@@ -29,14 +29,14 @@ This project was scaffolded with [Lovable](https://lovable.dev) and can be edite
 
 ## Demo continuity layer
 
-The current prototype is frontend-only, so demo registrations are stored explicitly in browser `localStorage` under `nss-demo-*` keys. This makes the review workflow continuous without pretending to be a production backend. The registration form validates the full child profile, but the demo deliberately keeps only operational continuity fields (student name, parent contact, sport, group/batch, school and generated credentials) in browser storage; sensitive profile details such as birth date, address, body measurements, sex, nationality and school type are not added to `localStorage`:
+The current prototype is frontend-only, so demo registrations are stored explicitly in browser `localStorage` under `nss-demo-*` keys. This makes the review workflow continuous without pretending to be a production backend. The registration form validates the full child profile, but the demo deliberately keeps only operational continuity fields (student name, parent contact, sport, group/batch and school) in browser storage; sensitive profile details such as birth date, address, body measurements, sex, nationality and school type are not added to `localStorage`. Generated parent passwords are shown once and stored only as salted PBKDF2-HMAC-SHA256 verifiers, with legacy plaintext rows migrated away automatically:
 
 1. An admin registers a student and receives generated parent credentials.
 2. The student appears in admin student, payment-invoice and WhatsApp-onboarding views.
 3. A coach can mark that student present/absent and publish batch activity updates.
 4. The parent can sign in with the generated credentials and see the same child, attendance, fee and coach-update evidence.
 
-This is demo persistence only. A production deployment still needs authenticated server-side accounts, authorization rules and a database.
+This is demo persistence only. Hashing the generated parent verifier reduces casual local-storage disclosure, but it does not create production identity security: a production deployment still needs authenticated server-side accounts, authorization rules, audit logging and a database.
 
 ## License
 

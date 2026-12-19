@@ -86,7 +86,7 @@ const Index = () => {
 
     if (selectedRole === 'parent') {
       const isDemoFamily = username.trim().toLowerCase() === 'parent' && password === 'demo';
-      const registeredParent = isDemoFamily ? undefined : findRegisteredParent(username.trim(), password);
+      const registeredParent = isDemoFamily ? undefined : await findRegisteredParent(username.trim(), password);
 
       if (!isDemoFamily && !registeredParent) {
         toast({

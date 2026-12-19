@@ -87,9 +87,9 @@ const StudentRegistrationForm = ({ onBack, onSuccess }: StudentRegistrationFormP
     return { username, password };
   };
 
-  const onSubmit = (data: FormData) => {
+  const onSubmit = async (data: FormData) => {
     const credentials = generateCredentials();
-    registerStudent({
+    await registerStudent({
       studentName: data.studentName!,
       parentNumber: data.parentNumber!,
       interestedGame: data.interestedGame!,
@@ -365,7 +365,7 @@ const StudentRegistrationForm = ({ onBack, onSuccess }: StudentRegistrationFormP
                 </div>
 
                 <p className="text-xs leading-5 text-muted-foreground">
-                  Demo privacy boundary: the full child profile is validated here, but this frontend-only demo keeps only roster, sport, batch, school and parent-contact continuity fields in browser storage.
+                  Demo privacy boundary: the full child profile is validated here, but this frontend-only demo keeps only roster, sport, batch, school and parent-contact continuity fields in browser storage. The one-time parent password is shown once and stored only as a verifier.
                 </p>
 
                 <Button type="submit" className="w-full h-12 text-base font-medium mt-8">

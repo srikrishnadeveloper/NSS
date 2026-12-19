@@ -102,7 +102,7 @@ const ParentCredentialsCard = ({ credentials, onBack }: ParentCredentialsCardPro
               <ul className="space-y-1">
                 <li>• Save these credentials securely</li>
                 <li>• Share them only with the parent</li>
-                <li>• Demo credentials are stored only in this browser</li>
+                <li>• The password is shown once and stored only as a verifier in this browser</li>
               </ul>
             </div>
 
