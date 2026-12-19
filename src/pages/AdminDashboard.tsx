@@ -208,7 +208,14 @@ const mockStudentAttendanceExtended = generateMockAttendanceData();
 const AdminDashboard = () => {
   const [, setContinuityVersion] = useState(0);
   const registeredStudents = getRegisteredStudents();
-  const students = [...registeredStudents, ...mockStudents];
+  // Real registrations and synthetic seed rows are visually distinguishable:
+  // demo rows carry isDemo so tables can badge them — an admin must never
+  // mistake a fabricated student (with a fabricated parent contact) for a
+  // real one.
+  const students = [
+    ...registeredStudents.map((student) => ({ ...student, isDemo: false })),
+    ...mockStudents.map((student) => ({ ...student, isDemo: true })),
+  ];
   const paymentLogs = [...getDemoPaymentLogs(), ...mockPaymentLogs];
   const whatsappLogs = [...getDemoWhatsAppLogs(), ...mockWhatsAppLogs];
   const sharedDrillActivities = getSharedActivities().map((activity, index) => ({
@@ -644,7 +651,14 @@ const AdminDashboard = () => {
                     <tbody className="divide-y divide-slate-100">
                       {students.slice(0, expandedTables['students'] ? undefined : 10).map(student => (
                         <tr key={`table-${student.id}`} className="transition-colors hover:bg-blue-50/40">
-                          <td className="px-4 py-3 font-medium text-slate-900">{student.name}</td>
+                          <td className="px-4 py-3 font-medium text-slate-900">
+                            <span className="inline-flex items-center gap-1.5">
+                              {student.name}
+                              {student.isDemo && (
+                                <span className="rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-amber-800" title="Synthetic demo record — not a real registration">Demo</span>
+                              )}
+                            </span>
+                          </td>
                           <td className="px-4 py-3 text-slate-600">{student.sport}</td>
                           <td className="px-4 py-3 text-slate-600">{student.group}</td>
                           <td className="px-4 py-3 text-slate-600">{student.feePlan}</td>
@@ -664,7 +678,12 @@ const AdminDashboard = () => {
                 <div className="space-y-3 lg:hidden">
                 {students.slice(0, expandedTables['students'] ? undefined : 10).map(student => <Card key={student.id} className="p-3 border border-gray-200 shadow-sm">
                     <div className="flex justify-between items-start mb-3">
-                      <h3 className="font-semibold text-gray-900 text-sm pr-2">{student.name}</h3>
+                      <h3 className="font-semibold text-gray-900 text-sm pr-2">
+                        {student.name}
+                        {student.isDemo && (
+                          <span className="ml-1.5 rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-amber-800" title="Synthetic demo record — not a real registration">Demo</span>
+                        )}
+                      </h3>
                       {getPaymentStatusBadge(student.paymentStatus)}
                     </div>
                     <div className="space-y-2 text-xs text-gray-600">
