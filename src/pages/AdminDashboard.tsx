@@ -5,7 +5,18 @@ import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Calendar } from '@/components/ui/calendar';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { Shield, MessageSquare, Calendar as CalendarIcon, UserPlus, CreditCard, Phone, Users, MapPin, Clock, Download, Activity, BarChart3 } from 'lucide-react';
+import { Shield, MessageSquare, Calendar as CalendarIcon, UserPlus, CreditCard, Phone, Users, MapPin, Clock, Download, Activity, BarChart3, Trash2 } from 'lucide-react';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from '@/components/ui/alert-dialog';
 import { useToast } from '@/hooks/use-toast';
 import { format, subDays, isWithinInterval, startOfDay, endOfDay } from 'date-fns';
 import { cn } from '@/lib/utils';
@@ -15,7 +26,7 @@ import StudentRegistrationForm from '@/components/StudentRegistrationForm';
 import ParentCredentialsCard from '@/components/ParentCredentialsCard';
 import DrillActivityCard from '@/components/DrillActivityCard';
 import AdminAnalytics from '@/components/AdminAnalytics';
-import { getRegisteredStudents, getDemoPaymentLogs, getDemoWhatsAppLogs, getSharedActivities, getDemoAttendanceRecords } from '@/lib/demo-store';
+import { getRegisteredStudents, getDemoPaymentLogs, getDemoWhatsAppLogs, getSharedActivities, getDemoAttendanceRecords, clearDemoContinuity } from '@/lib/demo-store';
 
 // Extended mock data with around 40 records each
 const generateMockStudents = () => {
@@ -195,6 +206,7 @@ const generateMockAttendanceData = () => {
 };
 const mockStudentAttendanceExtended = generateMockAttendanceData();
 const AdminDashboard = () => {
+  const [, setContinuityVersion] = useState(0);
   const registeredStudents = getRegisteredStudents();
   const students = [...registeredStudents, ...mockStudents];
   const paymentLogs = [...getDemoPaymentLogs(), ...mockPaymentLogs];
@@ -476,6 +488,15 @@ const AdminDashboard = () => {
     setParentCredentials(null);
   };
 
+  const handleClearDemoData = () => {
+    clearDemoContinuity();
+    setContinuityVersion(version => version + 1);
+    toast({
+      title: 'Demo data cleared',
+      description: 'Browser-created registrations and activity were removed. Sample records remain available.',
+    });
+  };
+
   const amountValue = (amount: string) => Number(amount.replace(/[^0-9.]/g, '')) || 0;
   const totalBilled = paymentLogs.reduce((sum, log) => sum + amountValue(log.amount), 0);
   const totalCollected = paymentLogs
@@ -564,10 +585,34 @@ const AdminDashboard = () => {
                     <CardTitle className="text-base sm:text-lg">Student Management</CardTitle>
 
                   </div>
-                  <Button onClick={handleAddStudent} size="sm" className="w-full bg-blue-600 hover:bg-blue-700 sm:w-auto">
-                    <UserPlus className="h-4 w-4 mr-2" />
-                    Add Student
-                  </Button>
+                  <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:items-center">
+                    <AlertDialog>
+                      <AlertDialogTrigger asChild>
+                        <Button variant="outline" size="sm" className="w-full border-red-200 text-red-700 hover:bg-red-50 hover:text-red-800 sm:w-auto">
+                          <Trash2 className="h-4 w-4 mr-2" />
+                          Clear demo data
+                        </Button>
+                      </AlertDialogTrigger>
+                      <AlertDialogContent>
+                        <AlertDialogHeader>
+                          <AlertDialogTitle>Clear browser demo data?</AlertDialogTitle>
+                          <AlertDialogDescription>
+                            This removes student registrations, parent access, payment and message logs, attendance, shared activity posts and the active family sign-in created in this browser. Built-in sample records remain available.
+                          </AlertDialogDescription>
+                        </AlertDialogHeader>
+                        <AlertDialogFooter>
+                          <AlertDialogCancel>Keep demo data</AlertDialogCancel>
+                          <AlertDialogAction onClick={handleClearDemoData} className="bg-red-600 hover:bg-red-700">
+                            Clear demo data
+                          </AlertDialogAction>
+                        </AlertDialogFooter>
+                      </AlertDialogContent>
+                    </AlertDialog>
+                    <Button onClick={handleAddStudent} size="sm" className="w-full bg-blue-600 hover:bg-blue-700 sm:w-auto">
+                      <UserPlus className="h-4 w-4 mr-2" />
+                      Add Student
+                    </Button>
+                  </div>
                 </div>
               </CardHeader>
               <CardContent className="space-y-3 px-3 sm:px-6">

@@ -35,6 +35,7 @@ The current prototype is frontend-only, so demo registrations are stored explici
 2. The student appears in admin student, payment-invoice and WhatsApp-onboarding views.
 3. A coach can mark that student present/absent and publish batch activity updates.
 4. The parent can sign in with the generated credentials and see the same child, attendance, fee and coach-update evidence.
+5. The administration Student Management surface includes **Clear demo data**, a confirmed destructive action that removes browser-created registrations, parent access, logs, attendance, shared activities and active family sign-in while preserving built-in sample records.
 
 This is demo persistence only. Hashing the generated parent verifier reduces casual local-storage disclosure, but it does not create production identity security: a production deployment still needs authenticated server-side accounts, authorization rules, audit logging and a database.
 

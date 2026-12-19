@@ -85,6 +85,17 @@ function write<T>(key: string, rows: T[]) {
   localStorage.setItem(key, JSON.stringify(rows));
 }
 
+export function clearDemoContinuity() {
+  [
+    STUDENTS_KEY,
+    PAYMENTS_KEY,
+    WHATSAPP_KEY,
+    ATTENDANCE_KEY,
+    ACTIVITIES_KEY,
+    ACTIVE_PARENT_KEY,
+  ].forEach(key => localStorage.removeItem(key));
+}
+
 const STUDENT_CONTINUITY_KEYS = [
   'id',
   'rollNumber',
