@@ -523,7 +523,7 @@ const AdminDashboard = () => {
     return <AdminAnalytics onBack={handleBackToDashboard} students={students} paymentLogs={paymentLogs} />;
   }
   return <div className="nss-ops min-h-screen">
-      <div className="container mx-auto px-3 py-4 max-w-md sm:max-w-2xl md:max-w-4xl lg:max-w-6xl">
+      <main className="container mx-auto px-3 py-4 max-w-md sm:max-w-2xl md:max-w-4xl lg:max-w-6xl">
         {/* Header */}
         <div className="flex items-center justify-between mb-4 px-1">
           <div className="flex items-center space-x-2">
@@ -999,7 +999,7 @@ const AdminDashboard = () => {
             </Card>
           </TabsContent>
         </Tabs>
-      </div>
+      </main>
     </div>;
 };
 export default AdminDashboard;

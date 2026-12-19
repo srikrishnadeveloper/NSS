@@ -119,7 +119,7 @@ function pickStudentContinuity(student: DemoStudent) {
   for (const key of STUDENT_CONTINUITY_KEYS) {
     if (Object.prototype.hasOwnProperty.call(source, key)) next[key] = source[key];
   }
-  return next as DemoStudent;
+  return next as unknown as DemoStudent;
 }
 
 function hasNonContinuityKeys(student: DemoStudent) {

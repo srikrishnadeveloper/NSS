@@ -58,7 +58,7 @@ const ChildAttendanceCard = ({ childName, rollNumber, attendanceRecords }: Child
           <div className="flex items-center gap-3">
             <Calendar className="h-5 w-5 text-primary" />
             <div>
-              <h3 className="text-lg font-bold text-foreground">{childName}'s Attendance</h3>
+              <h2 className="text-lg font-bold text-foreground">{childName}'s Attendance</h2>
               <p className="text-sm text-muted-foreground">Roll Number: {rollNumber}</p>
             </div>
           </div>
@@ -70,7 +70,7 @@ const ChildAttendanceCard = ({ childName, rollNumber, attendanceRecords }: Child
       </div>
 
       <div className="px-5 py-5">
-        <h4 className="font-semibold text-foreground mb-4">Recent Attendance</h4>
+        <h3 className="font-semibold text-foreground mb-4">Recent Attendance</h3>
         {hasAttendanceRecords ? (
           <div className="space-y-3">
             {attendanceRecords.slice(0, 5).map((record) => (

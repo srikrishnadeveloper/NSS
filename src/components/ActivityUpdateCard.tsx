@@ -127,7 +127,7 @@ const ActivityUpdateCard = () => {
       <div className="border-b border-border px-5 py-4">
         <div className="flex items-center justify-between gap-3">
           <div>
-            <h3 className="text-lg font-bold text-foreground">Activity updates</h3>
+            <h2 className="text-lg font-bold text-foreground">Activity updates</h2>
             <p className="mt-1 text-sm text-muted-foreground">Share training notes and photo evidence with parents.</p>
           </div>
           <Button onClick={() => setShowForm(show => !show)} size="sm" className="h-10 bg-primary font-medium text-primary-foreground hover:bg-primary/90">
@@ -246,13 +246,13 @@ const ActivityUpdateCard = () => {
         )}
 
         <div className="space-y-3">
-          <h4 className="font-bold text-foreground">Recent updates</h4>
+          <h3 className="font-bold text-foreground">Recent updates</h3>
           {recentActivities.map(activity => (
             <article key={activity.id} className="rounded-lg border border-border bg-secondary p-4">
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
-                    <h5 className="font-bold text-foreground">{activity.title}</h5>
+                    <h4 className="font-bold text-foreground">{activity.title}</h4>
                     <Badge variant="default" className="rounded-md px-2 py-0.5 text-xs font-medium">Shared</Badge>
                   </div>
                   <p className="mt-1.5 text-sm leading-6 text-muted-foreground">{activity.description}</p>

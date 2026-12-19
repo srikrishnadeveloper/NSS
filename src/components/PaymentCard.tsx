@@ -50,7 +50,7 @@ const PaymentCard = ({ childName, pendingFees = 0, onPaymentRecorded }: PaymentC
         <div className="flex items-center gap-3">
           <Wallet className="h-5 w-5 text-primary" />
           <div>
-            <h3 className="text-lg font-bold text-foreground">Fee payment</h3>
+            <h2 className="text-lg font-bold text-foreground">Fee payment</h2>
             <p className="text-sm text-muted-foreground">Fees and payment status for {childName}</p>
           </div>
         </div>
@@ -61,7 +61,7 @@ const PaymentCard = ({ childName, pendingFees = 0, onPaymentRecorded }: PaymentC
           <div className="rounded-lg border border-amber-200 bg-amber-50 p-4">
             <div className="flex items-center justify-between gap-4">
               <div>
-                <h4 className="font-semibold text-amber-900">Payment due</h4>
+                <h3 className="font-semibold text-amber-900">Payment due</h3>
                 <p className="text-sm text-amber-700">Outstanding term fee</p>
               </div>
               <div className="text-2xl font-bold tracking-tight text-amber-900">
@@ -73,7 +73,7 @@ const PaymentCard = ({ childName, pendingFees = 0, onPaymentRecorded }: PaymentC
           <div className="flex items-center gap-3 rounded-lg border border-emerald-200 bg-emerald-50 p-4">
             <CheckCircle2 className="h-5 w-5 flex-none text-emerald-600" />
             <div>
-              <h4 className="font-semibold text-emerald-900">No payment due</h4>
+              <h3 className="font-semibold text-emerald-900">No payment due</h3>
               <p className="text-sm text-emerald-700">The current browser-demo fee record is paid.</p>
             </div>
           </div>
@@ -81,7 +81,7 @@ const PaymentCard = ({ childName, pendingFees = 0, onPaymentRecorded }: PaymentC
 
         {pendingFees > 0 && (
           <div>
-            <h4 className="mb-3 font-semibold text-foreground">Payment method</h4>
+            <h3 className="mb-3 font-semibold text-foreground">Payment method</h3>
             <div className="grid grid-cols-3 gap-2" role="radiogroup" aria-label="Payment method">
               {paymentMethods.map(method => {
                 const Icon = method.icon;

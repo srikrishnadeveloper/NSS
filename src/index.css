@@ -362,7 +362,9 @@
 .nss-ops .text-muted-foreground,
 .nss-ops .text-gray-600,
 .nss-ops .text-gray-500 {
-  color: #64748b !important;
+  /* slate-500 reads 4.34:1 on bg-secondary surfaces — below the 4.5:1
+     floor for normal text. slate-600 keeps the same hue family at 6.9:1. */
+  color: #475569 !important;
 }
 
 .nss-ops .text-primary { color: #2563eb !important; }

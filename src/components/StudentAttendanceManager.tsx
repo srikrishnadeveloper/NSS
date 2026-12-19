@@ -149,9 +149,9 @@ const StudentAttendanceManager = () => {
                         className={`h-8 rounded-md px-2.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/30 ${
                           selected
                             ? option.id === 'present'
-                              ? 'bg-emerald-600 text-white'
+                              ? 'bg-emerald-700 text-white'
                               : option.id === 'late'
-                                ? 'bg-amber-500 text-white'
+                                ? 'bg-amber-700 text-white'
                                 : 'bg-red-600 text-white'
                             : 'text-slate-500 hover:bg-slate-100 hover:text-slate-800'
                         }`}

@@ -34,7 +34,7 @@ const CoachInfoCard = ({ coachInfo, childName }: CoachInfoCardProps) => {
         <div className="flex items-center gap-3">
           <User className="h-5 w-5 text-primary" />
           <div>
-            <h3 className="text-lg font-bold text-foreground">Current Coach</h3>
+            <h2 className="text-lg font-bold text-foreground">Current Coach</h2>
             <p className="text-sm text-muted-foreground">Training {childName}</p>
           </div>
         </div>
@@ -43,14 +43,14 @@ const CoachInfoCard = ({ coachInfo, childName }: CoachInfoCardProps) => {
       <div className="px-5 py-5 space-y-4">
         <div className="flex items-center justify-between">
           <div>
-            <h4 className="text-xl font-bold text-foreground">{coachInfo.name}</h4>
+            <h3 className="text-xl font-bold text-foreground">{coachInfo.name}</h3>
             <p className="text-muted-foreground">{coachInfo.experience} of experience</p>
           </div>
           <Trophy className="h-8 w-8 text-primary" />
         </div>
 
         <div>
-          <h5 className="font-semibold text-foreground mb-2">Sports Specialization</h5>
+          <h4 className="font-semibold text-foreground mb-2">Sports Specialization</h4>
           <div className="flex flex-wrap gap-2">
             {coachInfo.sports.map((sport, index) => (
               <Badge key={index} className="bg-primary/10 text-primary border-primary/20">
@@ -61,7 +61,7 @@ const CoachInfoCard = ({ coachInfo, childName }: CoachInfoCardProps) => {
         </div>
 
         <div>
-          <h5 className="font-semibold text-foreground mb-2">Schedule</h5>
+          <h4 className="font-semibold text-foreground mb-2">Schedule</h4>
           <p className="text-muted-foreground">{coachInfo.schedule}</p>
         </div>
 

@@ -9,15 +9,15 @@ const CoachDashboard = () => {
   return (
     <div className="nss-ops min-h-screen">
       {/* Mobile App Header */}
-      <div className="sticky top-0 z-50 bg-white shadow-sm border-b border-gray-200 px-4 py-4">
+      <header className="sticky top-0 z-50 bg-white shadow-sm border-b border-gray-200 px-4 py-4">
         <div className="flex items-center justify-between">
           <div>
             <h1 className="text-xl font-bold text-foreground">Coach Portal</h1>
           </div>
         </div>
-      </div>
+      </header>
 
-      <div className="px-4 py-6 max-w-md lg:max-w-6xl mx-auto">
+      <main className="px-4 py-6 max-w-md lg:max-w-6xl mx-auto">
         {/* Main Content Stack */}
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-[0.78fr_1.05fr_1fr] lg:items-start">
           {/* Coach Attendance - Simplified */}
@@ -56,7 +56,7 @@ const CoachDashboard = () => {
 
         {/* Bottom Spacing for Mobile Navigation */}
         <div className="h-24"></div>
-      </div>
+      </main>
     </div>
   );
 };

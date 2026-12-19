@@ -38,9 +38,9 @@ const DrillActivityCard: React.FC<DrillActivityCardProps> = ({ activity }) => {
       
       <CardContent className="p-3">
         <div className="space-y-2">
-          <h3 className="font-semibold text-sm text-gray-900 line-clamp-1">
+          <h2 className="font-semibold text-sm text-gray-900 line-clamp-1">
             {activity.title}
-          </h3>
+          </h2>
           
           <p className="text-xs text-gray-600 line-clamp-2 leading-relaxed">
             {activity.description}
