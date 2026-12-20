@@ -146,7 +146,7 @@ const Index = () => {
               Register a student once, then keep coaching, attendance, fees, parent updates and training evidence connected in one calm portal.
             </p>
 
-            <div className="nss-proof-grid mt-8 grid max-w-2xl grid-cols-1 gap-3 sm:grid-cols-3">
+            <div className="nss-proof-grid mt-8 grid max-w-2xl grid-cols-1 gap-3 sm:grid-cols-3" tabIndex={0} role="region" aria-label="Programme statistics">
               {proofItems.map(item => {
                 const Icon = item.icon;
                 return (

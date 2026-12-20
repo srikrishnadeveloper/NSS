@@ -32,6 +32,15 @@ describe('accessibility structural pins', () => {
     expect(css).toMatch(/\.skip-link:focus-visible/);
   });
 
+  it('horizontally scrollable regions are keyboard-focusable (axe scrollable-region-focusable)', () => {
+    // axe-proven in production: the mobile proof grid converts to a snap-scroll
+    // strip on small viewports — without focusability keyboard users cannot
+    // scroll it at all.
+    const index = read('pages/Index.tsx');
+    expect(index).toMatch(/nss-proof-grid[^>]*tabIndex={0}/);
+    expect(index).toMatch(/aria-label="Programme statistics"/);
+  });
+
   it('reduced-motion protection present', () => {
     const css = read('index.css');
     expect(css).toMatch(/prefers-reduced-motion/);
