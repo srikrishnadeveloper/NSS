@@ -81,6 +81,7 @@ const StudentAttendanceManager = () => {
   const handleSubmitAttendance = () => {
     const attendanceDetails = filteredStudents.map(student => ({
       studentName: student.name,
+      studentId: student.id,
       rollNumber: student.rollNumber,
       batch: student.batch,
       sport: student.sport ?? 'Multi-sport',
@@ -137,7 +138,7 @@ const StudentAttendanceManager = () => {
                   <div className="mt-0.5 truncate text-sm font-medium text-muted-foreground">{student.rollNumber} · {student.batch}</div>
                 </div>
 
-                <div className="grid grid-cols-3 gap-1 rounded-lg bg-white p-1" role="group" aria-label={`Attendance for ${student.name}`}>
+                <div className="grid grid-cols-3 gap-1 rounded-lg bg-white p-1" role="group" aria-label={`Attendance for ${student.name} (${student.rollNumber})`}>
                   {statusOptions.map(option => {
                     const selected = student.status === option.id;
                     return (

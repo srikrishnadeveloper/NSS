@@ -27,6 +27,8 @@ interface AnalyticsStudent {
 interface AnalyticsPaymentLog {
   id: number | string;
   studentName: string;
+  studentId?: string;
+  rollNumber?: string;
   amount: string;
   status: string;
   date: string;
@@ -64,14 +66,17 @@ export function deriveRevenueSeries(paidLogs: AnalyticsPaymentLog[]) {
 
 export function deriveSportDistribution(students: AnalyticsStudent[], paidLogs: AnalyticsPaymentLog[]) {
   const revenueByStudent = new Map<string, number>();
+  const paymentKey = (log: AnalyticsPaymentLog) => log.studentId ? `student:${log.studentId}` : `name:${log.studentName}`;
   for (const log of paidLogs) {
-    revenueByStudent.set(log.studentName, (revenueByStudent.get(log.studentName) || 0) + parseAmount(log.amount));
+    const key = paymentKey(log);
+    revenueByStudent.set(key, (revenueByStudent.get(key) || 0) + parseAmount(log.amount));
   }
   const bySport = new Map<string, { students: number; revenue: number }>();
   for (const s of students) {
+    const key = typeof s.id === 'string' && s.id.startsWith('stu-') ? `student:${s.id}` : `name:${s.name}`;
     const cur = bySport.get(s.sport) || { students: 0, revenue: 0 };
     cur.students += 1;
-    cur.revenue += revenueByStudent.get(s.name) || 0;
+    cur.revenue += revenueByStudent.get(key) ?? revenueByStudent.get(`name:${s.name}`) ?? 0;
     bySport.set(s.sport, cur);
   }
   return [...bySport.entries()].map(([sport, v], i) => ({
@@ -107,6 +112,8 @@ export function derivePaymentTrends(paymentLogs: AnalyticsPaymentLog[]) {
 interface AttendanceRow {
   id: string;
   studentName: string;
+  studentId?: string;
+  rollNumber?: string;
   date: string;
   status: 'present' | 'absent' | 'late';
   sport: string;
@@ -127,15 +134,21 @@ export function deriveDailyAttendance(records: AttendanceRow[]) {
 }
 
 export function deriveStudentAttendanceDetails(records: AttendanceRow[]) {
-  const byStudent = new Map<string, { sport: string; present: number; absent: number; late: number }>();
+  const byStudent = new Map<string, { name: string; sport: string; present: number; absent: number; late: number }>();
+  const attendanceKey = (row: AttendanceRow) => row.studentId
+    ? `student:${row.studentId}`
+    : row.rollNumber
+      ? `roll:${row.rollNumber}`
+      : `name:${row.studentName}`;
   for (const r of records) {
-    const cur = byStudent.get(r.studentName) || { sport: r.sport, present: 0, absent: 0, late: 0 };
+    const key = attendanceKey(r);
+    const cur = byStudent.get(key) || { name: r.studentName, sport: r.sport, present: 0, absent: 0, late: 0 };
     cur[r.status] += 1;
-    byStudent.set(r.studentName, cur);
+    byStudent.set(key, cur);
   }
-  return [...byStudent.entries()].map(([name, v]) => {
+  return [...byStudent.values()].map(v => {
     const total = v.present + v.absent + v.late;
-    return { name, sport: v.sport, present: v.present, absent: v.absent, late: v.late, attendanceRate: total ? Math.round((v.present / total) * 100) : 0 };
+    return { ...v, attendanceRate: total ? Math.round((v.present / total) * 100) : 0 };
   });
 }
 

@@ -12,7 +12,7 @@ import { useToast } from '@/hooks/use-toast';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { registerStudent } from '@/lib/demo-store';
+import { generateCryptoToken, registerStudent } from '@/lib/demo-store';
 import {
   ageBatchError,
   validateDateOfBirth,
@@ -82,8 +82,8 @@ const StudentRegistrationForm = ({ onBack, onSuccess }: StudentRegistrationFormP
   });
 
   const generateCredentials = () => {
-    const username = `parent_${form.getValues('studentName').toLowerCase().replace(/\s+/g, '_')}_${Math.random().toString(36).substring(7)}`;
-    const password = Math.random().toString(36).substring(2, 10);
+    const username = `parent_${form.getValues('studentName').toLowerCase().replace(/\s+/g, '_')}_${generateCryptoToken(6).toLowerCase()}`;
+    const password = generateCryptoToken(10);
     return { username, password };
   };
 

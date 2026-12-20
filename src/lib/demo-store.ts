@@ -28,6 +28,8 @@ export interface DemoStudent {
 export interface DemoPaymentLog {
   id: string;
   studentName: string;
+  studentId?: string;
+  rollNumber?: string;
   amount: string;
   status: 'paid' | 'not_paid' | 'upcoming';
   date: string;
@@ -37,6 +39,8 @@ export interface DemoPaymentLog {
 export interface DemoWhatsAppLog {
   id: string;
   studentName: string;
+  studentId?: string;
+  rollNumber?: string;
   message: string;
   status: 'pending';
   date: string;
@@ -45,6 +49,7 @@ export interface DemoWhatsAppLog {
 export interface DemoAttendanceRecord {
   id: string;
   studentName: string;
+  studentId?: string;
   rollNumber: string;
   batch: string;
   sport: string;
@@ -83,6 +88,48 @@ function read<T>(key: string): T[] {
 
 function write<T>(key: string, rows: T[]) {
   localStorage.setItem(key, JSON.stringify(rows));
+}
+
+export function generateCryptoToken(length = 10) {
+  const alphabet = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+  const values = new Uint32Array(length);
+  if (!globalThis.crypto?.getRandomValues) {
+    throw new Error('Secure random generation is unavailable in this browser');
+  }
+  globalThis.crypto.getRandomValues(values);
+  return Array.from(values, value => alphabet[value % alphabet.length]).join('');
+}
+
+function createStudentId() {
+  return `stu-${generateCryptoToken(12).toLowerCase()}`;
+}
+
+function nextRollNumber(students: DemoStudent[]) {
+  const highest = students.reduce((max, student) => {
+    const match = /^S(\d+)$/i.exec(student.rollNumber || '');
+    return match ? Math.max(max, Number(match[1])) : max;
+  }, 100);
+  return `S${String(highest + 1).padStart(3, '0')}`;
+}
+
+function studentsNamed(name: string) {
+  return getRegisteredStudents().filter(student => student.name === name);
+}
+
+function uniqueStudentNamed(name: string) {
+  const matches = studentsNamed(name);
+  return matches.length === 1 ? matches[0] : undefined;
+}
+
+function findStudentByIdentity(identity: { studentId?: string; rollNumber?: string; studentName?: string }) {
+  const students = getRegisteredStudents();
+  if (identity.studentId) return students.find(student => student.id === identity.studentId);
+  if (identity.rollNumber) {
+    const matches = students.filter(student => student.rollNumber === identity.rollNumber);
+    if (matches.length === 1) return matches[0];
+  }
+  if (identity.studentName) return uniqueStudentNamed(identity.studentName);
+  return undefined;
 }
 
 export function clearDemoContinuity() {
@@ -163,14 +210,51 @@ export function getSharedActivities() {
   return read<DemoActivity>(ACTIVITIES_KEY);
 }
 
+export function migrateContinuityIdentities() {
+  const students = getRegisteredStudents();
+  const byName = new Map<string, DemoStudent[]>();
+  const byRoll = new Map<string, DemoStudent[]>();
+  for (const student of students) {
+    byName.set(student.name, [...(byName.get(student.name) ?? []), student]);
+    byRoll.set(student.rollNumber, [...(byRoll.get(student.rollNumber) ?? []), student]);
+  }
+
+  const resolveStudent = (row: { studentName: string; rollNumber?: string }) => {
+    if (row.rollNumber) {
+      const rollMatches = byRoll.get(row.rollNumber) ?? [];
+      if (rollMatches.length === 1) return rollMatches[0];
+    }
+    const nameMatches = byName.get(row.studentName) ?? [];
+    return nameMatches.length === 1 ? nameMatches[0] : undefined;
+  };
+
+  const migrateRows = <T extends { studentName: string; studentId?: string; rollNumber?: string }>(key: string) => {
+    const rows = read<T>(key);
+    let changed = false;
+    const next = rows.map(row => {
+      if (row.studentId) return row;
+      const student = resolveStudent(row);
+      if (!student) return row;
+      changed = true;
+      return { ...row, studentId: student.id, rollNumber: row.rollNumber ?? student.rollNumber };
+    });
+    if (changed) write(key, next);
+  };
+
+  migrateRows<DemoPaymentLog>(PAYMENTS_KEY);
+  migrateRows<DemoWhatsAppLog>(WHATSAPP_KEY);
+  migrateRows<DemoAttendanceRecord>(ATTENDANCE_KEY);
+}
+
 export async function registerStudent(input: StudentRegistrationInput, credentials: { username: string; password: string }) {
+  migrateContinuityIdentities();
   const students = getRegisteredStudents();
   const createdAt = new Date().toISOString();
   const sport = titleCase(input.interestedGame);
   const passwordVerifier = await createPasswordVerifier(credentials.password);
   const student: DemoStudent = {
-    id: `stu-${Date.now().toString(36)}`,
-    rollNumber: `S${String(101 + students.length).padStart(3, '0')}`,
+    id: createStudentId(),
+    rollNumber: nextRollNumber(students),
     name: input.studentName,
     sport,
     group: titleCase(input.groupBatch),
@@ -188,6 +272,8 @@ export async function registerStudent(input: StudentRegistrationInput, credentia
   const payment: DemoPaymentLog = {
     id: `pay-${student.id}`,
     studentName: student.name,
+    studentId: student.id,
+    rollNumber: student.rollNumber,
     amount: student.feePlan.includes('$200') ? '$200' : student.feePlan.includes('$150') ? '$150' : '$40',
     status: 'upcoming',
     date: createdAt.slice(0, 10),
@@ -198,6 +284,8 @@ export async function registerStudent(input: StudentRegistrationInput, credentia
   const whatsapp: DemoWhatsAppLog = {
     id: `wa-${student.id}`,
     studentName: student.name,
+    studentId: student.id,
+    rollNumber: student.rollNumber,
     message: `Welcome message queued for ${student.name}'s parent with portal credentials`,
     status: 'pending',
     date: createdAt.slice(0, 10),
@@ -206,23 +294,40 @@ export async function registerStudent(input: StudentRegistrationInput, credentia
   return student;
 }
 
-export function markStudentPaymentPaid(studentName: string, method = 'Demo UPI payment') {
+export function isPaymentLogForStudent(log: DemoPaymentLog, student: DemoStudent) {
+  if (log.studentId) return log.studentId === student.id;
+  if (log.rollNumber) return log.rollNumber === student.rollNumber;
+  if (log.studentName !== student.name) return false;
+  return studentsNamed(student.name).length === 1;
+}
+
+export function markStudentPaymentPaid(studentName: string, method = 'Demo UPI payment', studentId?: string) {
+  migrateContinuityIdentities();
   const payments = getDemoPaymentLogs();
-  const index = payments.findIndex(row => row.studentName === studentName && row.status !== 'paid');
+  const target = studentId
+    ? findStudentByIdentity({ studentId })
+    : uniqueStudentNamed(studentName);
+  if (!target && studentsNamed(studentName).length > 1) return null;
+  const belongs = (row: DemoPaymentLog) => target
+    ? isPaymentLogForStudent(row, target)
+    : row.studentName === studentName;
+  const index = payments.findIndex(row => belongs(row) && row.status !== 'paid');
   const today = new Date().toISOString().slice(0, 10);
 
   if (index === -1) {
-    if (payments.some(row => row.studentName === studentName)) return null;
+    if (payments.some(belongs)) return null;
     const created: DemoPaymentLog = {
-      id: `pay-demo-${Date.now().toString(36)}`,
+      id: `pay-demo-${generateCryptoToken(10).toLowerCase()}`,
       studentName,
+      studentId: target?.id,
+      rollNumber: target?.rollNumber,
       amount: '$150',
       status: 'paid',
       method,
       date: today,
     };
     write(PAYMENTS_KEY, [created, ...payments]);
-    syncStudentPaymentStatus(studentName);
+    syncStudentPaymentStatus(studentName, studentId);
     return created;
   }
 
@@ -235,13 +340,17 @@ export function markStudentPaymentPaid(studentName: string, method = 'Demo UPI p
   const next = [...payments];
   next[index] = updated;
   write(PAYMENTS_KEY, next);
-  syncStudentPaymentStatus(studentName);
+  syncStudentPaymentStatus(studentName, studentId);
   return updated;
 }
 
-function syncStudentPaymentStatus(studentName: string) {
+function syncStudentPaymentStatus(studentName: string, studentId?: string) {
+  const target = studentId
+    ? findStudentByIdentity({ studentId })
+    : uniqueStudentNamed(studentName);
+  if (!target) return;
   const students = getRegisteredStudents();
-  const index = students.findIndex(student => student.name === studentName);
+  const index = students.findIndex(student => student.id === target.id);
   if (index === -1) return;
   const next = [...students];
   next[index] = { ...next[index], paymentStatus: 'paid' };
@@ -272,6 +381,7 @@ export async function migrateLegacyParentCredentials() {
 }
 
 export async function findRegisteredParent(username: string, password: string) {
+  migrateContinuityIdentities();
   const student = getRegisteredStudents().find(row => row.username === username);
   if (!student) return undefined;
 
@@ -295,25 +405,35 @@ export function getActiveParentStudent() {
   return getRegisteredStudents().find(student => student.id === id);
 }
 
+function attendanceIdentityKey(row: Pick<DemoAttendanceRecord, 'studentId' | 'rollNumber'>) {
+  return row.studentId ? `student:${row.studentId}` : `roll:${row.rollNumber}`;
+}
+
 export function saveAttendanceSubmission(rows: Array<Omit<DemoAttendanceRecord, 'id' | 'date' | 'coach' | 'submittedAt' | 'sport'> & { sport?: string }>) {
+  migrateContinuityIdentities();
   const now = new Date();
   const date = now.toISOString().slice(0, 10);
   const incoming = rows.map((row, index): DemoAttendanceRecord => ({
     ...row,
     sport: row.sport ?? 'Multi-sport',
-    id: `att-${now.getTime().toString(36)}-${index}`,
+    id: `att-${generateCryptoToken(8).toLowerCase()}-${index}`,
     date,
     coach: 'Mike Wilson',
     submittedAt: now.toISOString(),
   }));
-  const incomingKeys = new Set(incoming.map(row => `${row.studentName}:${row.date}`));
-  const retained = getDemoAttendanceRecords().filter(row => !incomingKeys.has(`${row.studentName}:${row.date}`));
+  const incomingKeys = new Set(incoming.map(row => `${attendanceIdentityKey(row)}:${row.date}`));
+  const retained = getDemoAttendanceRecords().filter(row => !incomingKeys.has(`${attendanceIdentityKey(row)}:${row.date}`));
   write(ATTENDANCE_KEY, [...incoming, ...retained]);
   return incoming;
 }
 
-export function getAttendanceForStudent(studentName: string) {
-  return getDemoAttendanceRecords().filter(row => row.studentName === studentName);
+export function getAttendanceForStudent(identity: Pick<DemoStudent, 'id' | 'name' | 'rollNumber'> | string) {
+  if (typeof identity === 'string') {
+    return getDemoAttendanceRecords().filter(row => row.studentName === identity);
+  }
+  return getDemoAttendanceRecords().filter(row => (
+    row.studentId === identity.id || (!row.studentId && row.rollNumber === identity.rollNumber)
+  ));
 }
 
 export function shareActivity(input: { title: string; description: string; batch: string; photos: string[] }) {

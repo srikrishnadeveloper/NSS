@@ -6,6 +6,7 @@ import { markStudentPaymentPaid } from '@/lib/demo-store';
 
 interface PaymentCardProps {
   childName: string;
+  studentId?: string;
   pendingFees?: number;
   onPaymentRecorded?: () => void;
 }
@@ -16,7 +17,7 @@ const paymentMethods = [
   { id: 'bank', label: 'Bank', icon: Landmark },
 ] as const;
 
-const PaymentCard = ({ childName, pendingFees = 0, onPaymentRecorded }: PaymentCardProps) => {
+const PaymentCard = ({ childName, studentId, pendingFees = 0, onPaymentRecorded }: PaymentCardProps) => {
   const [selectedMethod, setSelectedMethod] = useState<(typeof paymentMethods)[number]['id']>('upi');
   const [isRecording, setIsRecording] = useState(false);
   const { toast } = useToast();
@@ -25,7 +26,7 @@ const PaymentCard = ({ childName, pendingFees = 0, onPaymentRecorded }: PaymentC
     setIsRecording(true);
     await new Promise(resolve => setTimeout(resolve, 350));
     const methodLabel = paymentMethods.find(method => method.id === selectedMethod)?.label || 'UPI';
-    const updated = markStudentPaymentPaid(childName, `Demo ${methodLabel} payment`);
+    const updated = markStudentPaymentPaid(childName, `Demo ${methodLabel} payment`, studentId);
     setIsRecording(false);
 
     if (!updated) {

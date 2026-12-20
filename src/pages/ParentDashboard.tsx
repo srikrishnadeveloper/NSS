@@ -3,7 +3,7 @@ import { Megaphone, Calendar } from 'lucide-react';
 import ChildAttendanceCard from '@/components/ChildAttendanceCard';
 import CoachInfoCard from '@/components/CoachInfoCard';
 import PaymentCard from '@/components/PaymentCard';
-import { getActiveParentStudent, getAttendanceForStudent, getDemoPaymentLogs, getSharedActivities } from '@/lib/demo-store';
+import { getActiveParentStudent, getAttendanceForStudent, getDemoPaymentLogs, getSharedActivities, isPaymentLogForStudent } from '@/lib/demo-store';
 
 const daysAgo = (days: number) => new Date(Date.now() - days * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
 
@@ -48,7 +48,7 @@ const fallbackAttendance = [
 const ParentDashboard = () => {
   const [, setPaymentVersion] = React.useState(0);
   const registeredStudent = getActiveParentStudent();
-  const storedAttendance = registeredStudent ? getAttendanceForStudent(registeredStudent.name) : [];
+  const storedAttendance = registeredStudent ? getAttendanceForStudent(registeredStudent) : [];
   const attendanceRecords = storedAttendance.length > 0
     ? storedAttendance.map(record => ({
         id: record.id,
@@ -62,7 +62,9 @@ const ParentDashboard = () => {
   const childName = registeredStudent?.name || 'Alex Johnson';
   const rollNumber = registeredStudent?.rollNumber || 'S012';
   const demoPayments = getDemoPaymentLogs();
-  const childPayment = demoPayments.find(log => log.studentName === childName);
+  const childPayment = registeredStudent
+    ? demoPayments.find(log => isPaymentLogForStudent(log, registeredStudent))
+    : demoPayments.find(log => log.studentName === childName);
   const feeFromPlan = registeredStudent?.feePlan.includes('$200') ? 200 : registeredStudent?.feePlan.includes('$150') ? 150 : registeredStudent ? 40 : 150;
   const paymentAmount = childPayment ? Number(childPayment.amount.replace(/[^0-9.]/g, '')) || feeFromPlan : feeFromPlan;
   const pendingFees = childPayment?.status === 'paid' ? 0 : paymentAmount;
@@ -116,6 +118,7 @@ const ParentDashboard = () => {
 
             <PaymentCard
               childName={childName}
+              studentId={registeredStudent?.id}
               pendingFees={pendingFees}
               onPaymentRecorded={() => setPaymentVersion(version => version + 1)}
             />
