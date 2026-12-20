@@ -1,4 +1,5 @@
 
+import { escapeCsvCell } from '../utils/csv';
 import * as React from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -246,16 +247,19 @@ const AdminAnalytics = ({ onBack, students = [], paymentLogs = [] }: AdminAnalyt
     : 0;
 
   const exportAnalyticsCsv = () => {
+    // Every cell passes the sanitizing escaper — user-entered names/labels are
+    // CSV-injection vectors when the export is opened in a spreadsheet app.
+    const row = (...cells: (string | number)[]) => cells.map(escapeCsvCell).join(',');
     const lines = [
       'Section,Name/Month,Metric,Value',
-      ['Summary', 'Total Revenue', 'USD', String(totalRevenue)].join(','),
-      ['Summary', 'Active Students', 'count', String(totalStudents)].join(','),
-      ...revenueData.map(row => `Revenue,${row.month},Revenue,${row.revenue}`),
-      ...sportDistribution.map(row => `Sports,${row.sport},Students,${row.students}`),
-      ...sportDistribution.map(row => `Sports,${row.sport},Revenue,${row.revenue}`),
-      ...paymentTrends.map(row => `Payments,${row.month},Successful %,${row.successful}`),
-      ...coachDetails.map(row => `Coach Attendance,${row.name},Sessions Submitted,${row.sessionsSubmitted}`),
-      ...coachDetails.map(row => `Coach Attendance,${row.name},Present Rate %,${row.attendanceRate}`)
+      row('Summary', 'Total Revenue', 'USD', String(totalRevenue)),
+      row('Summary', 'Active Students', 'count', String(totalStudents)),
+      ...revenueData.map(r => row('Revenue', r.month, 'Revenue', r.revenue)),
+      ...sportDistribution.map(r => row('Sports', r.sport, 'Students', r.students)),
+      ...sportDistribution.map(r => row('Sports', r.sport, 'Revenue', r.revenue)),
+      ...paymentTrends.map(r => row('Payments', r.month, 'Successful %', r.successful)),
+      ...coachDetails.map(r => row('Coach Attendance', r.name, 'Sessions Submitted', r.sessionsSubmitted)),
+      ...coachDetails.map(r => row('Coach Attendance', r.name, 'Present Rate %', r.attendanceRate))
     ];
     const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8' });
     const url = URL.createObjectURL(blob);
