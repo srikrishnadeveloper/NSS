@@ -528,6 +528,15 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  /* Vestibular safety covers the whole motion system: tailwind animate-*
+     utilities (pulse/fade-in/spin) are CSS animations the per-class rules
+     below never reached. */
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
   .nss-role-card,
   .nss-submit,
   .nss-ops [role="tab"] { transition: none; }
