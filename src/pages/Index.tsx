@@ -119,7 +119,7 @@ const Index = () => {
           <div className="flex items-center gap-3">
             <div className="nss-crest-tile">
               <img
-                src="/lovable-uploads/33900580-8f8e-4c8d-b6d6-511af21db8ca.png"
+                src="/brand/crest.png"
                 alt="National Sports School crest"
                 className="h-11 w-auto object-contain"
               />
