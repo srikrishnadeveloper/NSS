@@ -23,6 +23,7 @@ describe('accessibility structural pins', () => {
     expect(withMain.length).toBeGreaterThan(0);
     for (const p of withMain) {
       expect(p).toMatch(/<main[^>]*id="main-content"/);
+      expect(p).toMatch(/<main[^>]*id="main-content"[^>]*tabIndex/);
     }
   });
 
