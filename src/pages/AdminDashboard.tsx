@@ -629,7 +629,7 @@ const AdminDashboard = () => {
                 {students.length > 10 && (
                   <button
                     type="button"
-                    className="text-xs text-blue-600 hover:text-blue-800 font-medium mb-3"
+                    className="-my-1 mb-3 py-1 text-xs text-blue-600 hover:text-blue-800 font-medium"
                     onClick={() => setExpandedTables(prev => ({ ...prev, ['students']: !prev['students'] }))}
                   >
                     {expandedTables['students'] ? 'Show less' : `Show all ${students.length}`}
@@ -738,7 +738,7 @@ const AdminDashboard = () => {
                 {paymentLogs.length > 10 && (
                   <button
                     type="button"
-                    className="text-xs text-blue-600 hover:text-blue-800 font-medium mb-3"
+                    className="-my-1 mb-3 py-1 text-xs text-blue-600 hover:text-blue-800 font-medium"
                     onClick={() => setExpandedTables(prev => ({ ...prev, ['paymentLogs']: !prev['paymentLogs'] }))}
                   >
                     {expandedTables['paymentLogs'] ? 'Show less' : `Show all ${paymentLogs.length}`}
