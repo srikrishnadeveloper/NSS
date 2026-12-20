@@ -22,6 +22,10 @@ jobs:
       - name: Unit tests
         run: npm test
 
+      # vite build does NOT typecheck — without this step type errors ship silently.
+      - name: Type-check
+        run: npm run typecheck
+
       - name: Lint
         run: npm run lint
       - name: Production build
