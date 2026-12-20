@@ -131,7 +131,7 @@ const Index = () => {
           </div>
         </header>
 
-        <main className="grid flex-1 items-center gap-8 py-8 lg:grid-cols-[1fr_0.78fr] lg:gap-14 lg:py-10">
+        <main id="main-content" tabIndex={-1} className="grid flex-1 items-center gap-8 py-8 lg:grid-cols-[1fr_0.78fr] lg:gap-14 lg:py-10">
           <section className="relative order-2 max-w-3xl lg:order-1">
             <div className="nss-lane-strip" aria-hidden="true">
               <span />

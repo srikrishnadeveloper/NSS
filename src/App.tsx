@@ -26,6 +26,8 @@ const App = () => {
     <ErrorBoundary>
       <QueryClientProvider client={queryClient}>
         <BrowserRouter>
+        {/* WCAG 2.4.1: keyboard users must not tab through the whole header per page */}
+        <a href="#main-content" className="skip-link">Skip to main content</a>
           <SimpleToaster />
           <Toaster />
           <Routes>

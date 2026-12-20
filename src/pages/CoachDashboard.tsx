@@ -17,7 +17,7 @@ const CoachDashboard = () => {
         </div>
       </header>
 
-      <main className="px-4 py-6 max-w-md lg:max-w-6xl mx-auto">
+      <main id="main-content" tabIndex={-1} className="px-4 py-6 max-w-md lg:max-w-6xl mx-auto">
         {/* Main Content Stack */}
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-[0.78fr_1.05fr_1fr] lg:items-start">
           {/* Coach Attendance - Simplified */}

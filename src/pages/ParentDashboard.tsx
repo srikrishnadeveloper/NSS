@@ -84,7 +84,7 @@ const ParentDashboard = () => {
 
   return (
     <div className="nss-ops min-h-screen">
-      <main className="container mx-auto px-4 py-6 max-w-6xl">
+      <main id="main-content" tabIndex={-1} className="container mx-auto px-4 py-6 max-w-6xl">
         {/* Header */}
         <div className="mb-6 rounded-xl border border-border bg-white p-5 shadow-sm">
           <div className="flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
