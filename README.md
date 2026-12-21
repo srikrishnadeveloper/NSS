@@ -4,7 +4,7 @@ An operations-center application for a national sports school: manage students, 
 
 ## Stack
 
-Built with **Lovable** — React + TypeScript + Vite, styled with Tailwind CSS and the shadcn/ui component set.
+React + TypeScript + Vite, styled with Tailwind CSS and the shadcn/ui component set; stateless frontend prototype with an explicit browser continuity layer.
 
 ## Getting started
 
@@ -18,7 +18,7 @@ npx tsc --noEmit -p tsconfig.app.json  # strict TypeScript check
 
 ## Development
 
-This project was scaffolded with [Lovable](https://lovable.dev) and can be edited either in the Lovable editor or locally in any IDE. If you work locally, you need Node.js and npm installed.
+Standard local workflow — Node.js and npm required. `npm test` runs the vitest contract suite; `npm run build` produces the static production bundle.
 
 ## Operations workflow
 
