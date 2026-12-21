@@ -143,6 +143,7 @@ const PWAInstallPrompt = () => {
             size="sm"
             onClick={handleDismiss}
             className="h-6 w-6 p-0 flex-shrink-0"
+            aria-label="Dismiss install prompt"
           >
             <X className="h-4 w-4" />
           </Button>

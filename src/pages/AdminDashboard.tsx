@@ -525,7 +525,7 @@ const AdminDashboard = () => {
   return <div className="nss-ops min-h-screen">
       <main id="main-content" tabIndex={-1} className="container mx-auto px-3 py-4 max-w-md sm:max-w-2xl md:max-w-4xl lg:max-w-6xl">
         {/* Header */}
-        <div className="flex items-center justify-between mb-4 px-1">
+        <div className="flex flex-wrap items-center justify-between gap-2 mb-4 px-1">
           <div className="flex items-center space-x-2">
             <Shield className="h-5 w-5 text-red-600 flex-shrink-0" />
             <h1 className="text-lg sm:text-xl md:text-2xl font-bold text-gray-900">School administration</h1>

@@ -31,7 +31,7 @@ const UserTypeCard = ({ userType, title, description, icon, href }: UserTypeCard
   };
 
   return (
-    <div className="flex flex-col items-center space-y-2 font-roboto">
+    <div className="flex flex-col items-center space-y-2">
       <div 
         className={`w-28 h-28 md:w-36 md:h-36 rounded-full border-2 flex items-center justify-center cursor-pointer transform hover:scale-105 active:scale-95 transition-all duration-300 hover:shadow-xl ${getCircleStyles()}`}
         onClick={handleClick}

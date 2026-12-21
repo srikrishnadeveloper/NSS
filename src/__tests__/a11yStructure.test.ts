@@ -52,3 +52,36 @@ describe('accessibility structural pins', () => {
     expect(main).toMatch(/ErrorBoundary/);
   });
 });
+
+describe('narrow-screen admin chrome and install prompt pins', () => {
+  it('admin header wraps the reports action instead of clipping at 320px', () => {
+    const dashboard = read('pages/AdminDashboard.tsx');
+    expect(dashboard).toMatch(/flex flex-wrap items-center justify-between gap-2 mb-4 px-1/);
+  });
+
+  it('PWA install dismissal button has an accessible name', () => {
+    const prompt = read('components/PWAInstallPrompt.tsx');
+    expect(prompt).toMatch(/aria-label="Dismiss install prompt"/);
+  });
+});
+
+describe('notification accessibility pins', () => {
+  it('uses a valid named notification region without hidden focus proxies or list misuse', () => {
+    const toaster = read('components/ui/toaster.tsx');
+    expect(toaster).not.toContain('ToastPrimitives');
+    expect(toaster).not.toContain('<ol');
+    expect(toaster).toContain('role="region"');
+    expect(toaster).toContain('aria-label="Notifications"');
+    expect(toaster).toContain('role="status"');
+    expect(toaster).toContain('aria-label="Dismiss notification"');
+  });
+});
+
+describe('destructive notification contrast pins', () => {
+  it('light destructive token is dark enough for light foreground text', () => {
+    const css = read('index.css');
+    expect(css).toContain('--destructive: 0 72.2% 50.6%;');
+    const toaster = read('components/ui/toaster.tsx');
+    expect(toaster).toContain('group-[.destructive]:text-white');
+  });
+});
