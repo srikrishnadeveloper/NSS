@@ -61,43 +61,5 @@
     <script type="module" src="/src/main.tsx"></script>
     
     <!-- Service Worker Registration -->
-    <script>
-      if ('serviceWorker' in navigator) {
-        window.addEventListener('load', () => {
-          navigator.serviceWorker.register('/sw.js')
-            .then((registration) => {
-              console.log('SW registered successfully: ', registration);
-              
-              // Check for updates
-              registration.addEventListener('updatefound', () => {
-                console.log('New service worker found');
-                const newWorker = registration.installing;
-                if (newWorker) {
-                  newWorker.addEventListener('statechange', () => {
-                    if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
-                      console.log('New content available, please refresh');
-                    }
-                  });
-                }
-              });
-            })
-            .catch((registrationError) => {
-              console.log('SW registration failed: ', registrationError);
-            });
-        });
-      } else {
-        console.log('Service Worker not supported');
-      }
-
-      // Listen for beforeinstallprompt event
-      window.addEventListener('beforeinstallprompt', (e) => {
-        console.log('beforeinstallprompt event triggered');
-      });
-
-      // Listen for appinstalled event
-      window.addEventListener('appinstalled', (e) => {
-        console.log('App was installed');
-      });
-    </script>
   </body>
 </html>
