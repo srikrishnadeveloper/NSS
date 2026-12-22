@@ -271,12 +271,16 @@ const AdminDashboard = () => {
   // time-of-day silently excluded EVERY record dated today — the exact bug
   // behind "Showing 20 of 0 records" on the default today-to-today range.
   const filteredAttendanceData = useMemo(() => {
+    // Inverted ranges (from after to) previously matched nothing or behaved
+    // unpredictably with zero feedback — the picker reads as broken. Normalize
+    // by swapping, the standard date-picker correction, so the filter always
+    // evaluates the span the user actually selected.
+    const from = startOfDay(dateRange.from);
+    const to = endOfDay(dateRange.to);
+    const [start, end] = from.getTime() <= to.getTime() ? [from, to] : [startOfDay(dateRange.to), endOfDay(dateRange.from)];
     return attendanceRecords.filter(record => {
       const recordDate = new Date(record.date);
-      return isWithinInterval(recordDate, {
-        start: startOfDay(dateRange.from),
-        end: endOfDay(dateRange.to)
-      });
+      return isWithinInterval(recordDate, { start, end });
     });
   }, [attendanceRecords, dateRange]);
   const getPaymentStatusBadge = (status: string) => {

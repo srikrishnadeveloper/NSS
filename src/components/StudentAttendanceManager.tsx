@@ -3,7 +3,7 @@ import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Filter, Send } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
-import { getRegisteredStudents, saveAttendanceSubmission } from '@/lib/demo-store';
+import { getRegisteredStudents, getDemoAttendanceRecords, saveAttendanceSubmission } from '@/lib/demo-store';
 
 interface Student {
   id: string;
@@ -20,11 +20,24 @@ const statusOptions = [
   { id: 'absent', label: 'Absent' },
 ] as const;
 
+// Re-opening the form must show today's existing submission, not flat defaults:
+// a coach correcting a mistake otherwise sees every row back at 'present' while
+// parents already see the real statuses (surfaced by the browser verification lane).
+function withSubmittedStatuses<T extends { id: string; rollNumber: string; status: Student['status'] }>(roster: T[]): T[] {
+  const today = new Date().toISOString().slice(0, 10);
+  const submitted = getDemoAttendanceRecords().filter((record) => record.date === today);
+  if (!submitted.length) return roster;
+  return roster.map((student) => {
+    const record = submitted.find((r) => (r.studentId && r.studentId === student.id) || (!r.studentId && r.rollNumber === student.rollNumber));
+    return record ? { ...student, status: record.status } : student;
+  });
+}
+
 const StudentAttendanceManager = () => {
   const [selectedBatch, setSelectedBatch] = useState<string>('all');
   const { toast } = useToast();
 
-  const [students, setStudents] = useState<Student[]>(() => [
+  const [students, setStudents] = useState<Student[]>(() => withSubmittedStatuses([
     ...getRegisteredStudents().map(student => ({
       id: student.id,
       name: student.name,
@@ -63,7 +76,7 @@ const StudentAttendanceManager = () => {
       rollNumber: 'S005',
       batch: 'Evening Batch B',
       status: 'present'
-    }]
+    }])
   );
 
   const batches = ['Morning Batch A', 'Evening Batch B', 'Weekend Batch C'];
