@@ -400,6 +400,12 @@ export function setActiveParentStudent(studentId: string) {
   localStorage.setItem(ACTIVE_PARENT_KEY, studentId);
 }
 
+// Sign-out must release the session binding without wiping demo continuity —
+// clearDemoContinuity erases every register, which is a reset, not a sign-out.
+export function clearActiveParentStudent() {
+  localStorage.removeItem(ACTIVE_PARENT_KEY);
+}
+
 export function getActiveParentStudent() {
   const id = localStorage.getItem(ACTIVE_PARENT_KEY);
   return getRegisteredStudents().find(student => student.id === id);

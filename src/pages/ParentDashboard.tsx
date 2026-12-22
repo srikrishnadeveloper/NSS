@@ -1,9 +1,10 @@
 import React from 'react';
-import { Megaphone, Calendar } from 'lucide-react';
+import { Megaphone, Calendar, LogOut } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 import ChildAttendanceCard from '@/components/ChildAttendanceCard';
 import CoachInfoCard from '@/components/CoachInfoCard';
 import PaymentCard from '@/components/PaymentCard';
-import { getActiveParentStudent, getAttendanceForStudent, getDemoPaymentLogs, getSharedActivities, isPaymentLogForStudent } from '@/lib/demo-store';
+import { getActiveParentStudent, getAttendanceForStudent, getDemoPaymentLogs, getSharedActivities, isPaymentLogForStudent, clearActiveParentStudent } from '@/lib/demo-store';
 
 const daysAgo = (days: number) => new Date(Date.now() - days * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
 
@@ -46,6 +47,7 @@ const fallbackAttendance = [
 ];
 
 const ParentDashboard = () => {
+  const navigate = useNavigate();
   const [, setPaymentVersion] = React.useState(0);
   const registeredStudent = getActiveParentStudent();
   const storedAttendance = registeredStudent ? getAttendanceForStudent(registeredStudent) : [];
@@ -98,6 +100,13 @@ const ParentDashboard = () => {
                 <div className="text-2xl font-semibold text-blue-700">{attendanceRate === null ? '—' : `${attendanceRate}%`}</div>
                 <div className="mt-1 text-xs font-medium text-blue-800">Attendance rate</div>
               </div>
+              <button
+                onClick={() => { clearActiveParentStudent(); navigate('/'); }}
+                className="col-span-2 flex items-center justify-center gap-1.5 rounded-lg border border-gray-200 px-4 py-2 text-sm font-medium text-gray-600 hover:bg-gray-50 transition-colors"
+              >
+                <LogOut className="h-4 w-4" />
+                <span>Sign out</span>
+              </button>
               <div className={`rounded-lg px-4 py-3 text-center ${pendingFees ? 'bg-amber-50' : 'bg-emerald-50'}`}>
                 <div className={`text-2xl font-semibold ${pendingFees ? 'text-amber-700' : 'text-emerald-700'}`}>{pendingFees ? `$${pendingFees}` : 'Paid'}</div>
                 <div className={`mt-1 text-xs font-medium ${pendingFees ? 'text-amber-800' : 'text-emerald-800'}`}>Fee status</div>

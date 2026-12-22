@@ -3,9 +3,11 @@ import React from 'react';
 import CoachAttendanceCard from '@/components/CoachAttendanceCard';
 import StudentAttendanceManager from '@/components/StudentAttendanceManager';
 import ActivityUpdateCard from '@/components/ActivityUpdateCard';
-import { Clock3, MapPin, Radio } from 'lucide-react';
+import { Clock3, MapPin, Radio, LogOut } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 
 const CoachDashboard = () => {
+  const navigate = useNavigate();
   return (
     <div className="nss-ops min-h-screen">
       {/* Mobile App Header */}
@@ -14,6 +16,13 @@ const CoachDashboard = () => {
           <div>
             <h1 className="text-xl font-bold text-foreground">Coach Portal</h1>
           </div>
+          <button
+            onClick={() => navigate('/')}
+            className="flex items-center gap-1.5 text-sm font-medium text-muted-foreground hover:text-foreground transition-colors"
+          >
+            <LogOut className="h-4 w-4" />
+            <span>Sign out</span>
+          </button>
         </div>
       </header>
 

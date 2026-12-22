@@ -5,7 +5,8 @@ import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Calendar } from '@/components/ui/calendar';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { Shield, MessageSquare, Calendar as CalendarIcon, UserPlus, CreditCard, Phone, Users, MapPin, Clock, Download, Activity, BarChart3, Trash2 } from 'lucide-react';
+import { Shield, MessageSquare, Calendar as CalendarIcon, UserPlus, CreditCard, Phone, Users, MapPin, Clock, Download, Activity, BarChart3, Trash2, LogOut } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -206,6 +207,7 @@ const generateMockAttendanceData = () => {
 };
 const mockStudentAttendanceExtended = generateMockAttendanceData();
 const AdminDashboard = () => {
+  const navigate = useNavigate();
   const [, setContinuityVersion] = useState(0);
   const registeredStudents = getRegisteredStudents();
   // Real registrations and synthetic seed rows are visually distinguishable:
@@ -536,10 +538,16 @@ const AdminDashboard = () => {
           </div>
           {/* Analytics Button - Only show on larger screens */}
           <div>
-            <Button onClick={handleViewAnalytics} className="bg-blue-600 hover:bg-blue-700 flex items-center space-x-2">
-              <BarChart3 className="h-4 w-4" />
-              <span>View reports</span>
-            </Button>
+            <div className="flex items-center gap-2">
+              <Button onClick={handleViewAnalytics} className="bg-blue-600 hover:bg-blue-700 flex items-center space-x-2">
+                <BarChart3 className="h-4 w-4" />
+                <span>View reports</span>
+              </Button>
+              <Button variant="outline" onClick={() => navigate('/')} className="flex items-center space-x-2">
+                <LogOut className="h-4 w-4" />
+                <span>Sign out</span>
+              </Button>
+            </div>
           </div>
         </div>
 
