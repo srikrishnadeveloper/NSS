@@ -26,7 +26,7 @@ import {
 
 const FormSchema = z.object({
   dob: z.date({
-    error: "A date of birth is required.",
+    required_error: "A date of birth is required.",
   }),
 })
 
