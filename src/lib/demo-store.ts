@@ -415,16 +415,26 @@ function attendanceIdentityKey(row: Pick<DemoAttendanceRecord, 'studentId' | 'ro
   return row.studentId ? `student:${row.studentId}` : `roll:${row.rollNumber}`;
 }
 
-export function saveAttendanceSubmission(rows: Array<Omit<DemoAttendanceRecord, 'id' | 'date' | 'coach' | 'submittedAt' | 'sport'> & { sport?: string }>) {
+// Attribution must never invent a named human. Until 2026-12-24 every
+// submission was hardcoded to 'Mike Wilson' — parents saw a fabricated staff
+// member presented as the person coaching their child. The demo has no
+// per-coach sign-in, so the only verifiably-true attribution is the staff
+// surface the submission came through; a real coach identity can be plumbed
+// through the optional parameter when teacher sign-in exists.
+export function saveAttendanceSubmission(
+  rows: Array<Omit<DemoAttendanceRecord, 'id' | 'date' | 'coach' | 'submittedAt' | 'sport'> & { sport?: string }>,
+  coachName?: string,
+) {
   migrateContinuityIdentities();
   const now = new Date();
   const date = now.toISOString().slice(0, 10);
+  const attribution = (coachName ?? '').trim() || 'School coaching staff';
   const incoming = rows.map((row, index): DemoAttendanceRecord => ({
     ...row,
     sport: row.sport ?? 'Multi-sport',
     id: `att-${generateCryptoToken(8).toLowerCase()}-${index}`,
     date,
-    coach: 'Mike Wilson',
+    coach: attribution,
     submittedAt: now.toISOString(),
   }));
   const incomingKeys = new Set(incoming.map(row => `${attendanceIdentityKey(row)}:${row.date}`));
