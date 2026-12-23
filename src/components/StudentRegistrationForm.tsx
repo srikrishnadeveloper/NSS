@@ -87,7 +87,12 @@ const StudentRegistrationForm = ({ onBack, onSuccess }: StudentRegistrationFormP
     return { username, password };
   };
 
+  const [isSubmitting, setIsSubmitting] = React.useState(false);
+
   const onSubmit = async (data: FormData) => {
+    if (isSubmitting) return;
+    setIsSubmitting(true);
+    try {
     const credentials = generateCredentials();
     await registerStudent({
       studentName: data.studentName!,
@@ -96,14 +101,26 @@ const StudentRegistrationForm = ({ onBack, onSuccess }: StudentRegistrationFormP
       groupBatch: data.groupBatch!,
       schoolName: data.schoolName!
     }, credentials);
-    
-    
+
+
     toast({
       title: "Student Added Successfully",
       description: `${data.studentName} has been registered`,
     });
-    
+
     onSuccess(credentials);
+    } catch (error) {
+      // Duplicate-registration refusal surfaces the store's exact reason —
+      // without this catch a thrown refusal became an unhandled rejection and
+      // the parent saw a silently dead button.
+      toast({
+        title: "Could not register",
+        description: error instanceof Error ? error.message : 'Please try again',
+        variant: 'destructive',
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -368,7 +385,7 @@ const StudentRegistrationForm = ({ onBack, onSuccess }: StudentRegistrationFormP
                   Demo privacy boundary: the full child profile is validated here, but this frontend-only demo keeps only roster, sport, batch, school and parent-contact continuity fields in browser storage. The one-time parent password is shown once and stored only as a verifier.
                 </p>
 
-                <Button type="submit" className="w-full h-12 text-base font-medium mt-8">
+                <Button type="submit" disabled={isSubmitting} className="w-full h-12 text-base font-medium mt-8">
                   Register Student
                 </Button>
               </form>
