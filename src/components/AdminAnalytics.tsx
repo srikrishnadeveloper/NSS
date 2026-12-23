@@ -271,7 +271,7 @@ const AdminAnalytics = ({ onBack, students = [], paymentLogs = [] }: AdminAnalyt
   };
 
   return (
-    <div className="nss-ops min-h-screen">
+    <main id="main-content" tabIndex={-1} className="nss-ops min-h-screen">
       <div className="container mx-auto px-3 py-4 max-w-7xl">
         {/* Header */}
         <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
@@ -683,7 +683,7 @@ const AdminAnalytics = ({ onBack, students = [], paymentLogs = [] }: AdminAnalyt
           </TabsContent>
         </Tabs>
       </div>
-    </div>
+    </main>
   );
 };
 

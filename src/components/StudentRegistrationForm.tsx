@@ -107,10 +107,10 @@ const StudentRegistrationForm = ({ onBack, onSuccess }: StudentRegistrationFormP
   };
 
   return (
-    <div className="nss-ops min-h-screen p-4">
+    <main id="main-content" tabIndex={-1} className="nss-ops min-h-screen p-4">
       <div className="max-w-2xl mx-auto">
         <div className="flex items-center mb-6">
-          <Button variant="ghost" size="sm" onClick={onBack} className="mr-3">
+          <Button variant="ghost" size="sm" onClick={onBack} className="mr-3" aria-label="Back to dashboard">
             <ArrowLeft className="h-4 w-4" />
           </Button>
           <h1 className="text-2xl font-bold text-foreground">Student Registration</h1>
@@ -376,7 +376,7 @@ const StudentRegistrationForm = ({ onBack, onSuccess }: StudentRegistrationFormP
           </CardContent>
         </Card>
       </div>
-    </div>
+    </main>
   );
 };
 

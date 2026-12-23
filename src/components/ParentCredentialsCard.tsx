@@ -32,7 +32,7 @@ const ParentCredentialsCard = ({ credentials, onBack }: ParentCredentialsCardPro
   };
 
   return (
-    <div className="nss-ops min-h-screen p-4">
+    <main id="main-content" tabIndex={-1} className="nss-ops min-h-screen p-4">
       <div className="max-w-md mx-auto">
         <div className="flex items-center mb-6">
           <Button variant="ghost" size="sm" onClick={onBack} className="mr-3" aria-label="Back to dashboard">
@@ -112,7 +112,7 @@ const ParentCredentialsCard = ({ credentials, onBack }: ParentCredentialsCardPro
           </CardContent>
         </Card>
       </div>
-    </div>
+    </main>
   );
 };
 
