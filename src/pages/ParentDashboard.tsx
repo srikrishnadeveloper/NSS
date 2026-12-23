@@ -74,14 +74,29 @@ const ParentDashboard = () => {
   const attendanceRate = attendanceRecords.length ? Math.round((presentCount / attendanceRecords.length) * 100) : null;
   const sharedActivities = getSharedActivities().slice(0, 3);
 
+  // The coach card derives from the child's REAL records — never a hardcoded
+  // identity. Until 2026-12-24 every parent saw the same fabricated "Coach
+  // Mike Wilson" with an invented phone number and email regardless of their
+  // child's actual coach, contradicting the per-record coach names the app
+  // itself stores; on a child-data surface a fabricated staff identity with
+  // contact details is the worst kind of decorative data. The data model
+  // carries coach names on attendance/activity records but no staff contact
+  // details or bios — so the card shows the real coach identity and honestly
+  // nothing more.
+  const recordedCoaches = [
+    ...attendanceRecords.map(record => record.coach),
+    ...sharedActivities.map(activity => activity.coach || activity.postedBy),
+  ].filter((name): name is string => typeof name === 'string' && name.trim().length > 0);
+  const coachName = recordedCoaches.length > 0 ? recordedCoaches[0] : null;
+
   const coachInfo = {
     id: '1',
-    name: 'Coach Mike Wilson',
-    sports: ['Football', 'Athletics', 'Soccer'],
-    experience: '8 years',
-    phone: '+1-234-567-8900',
-    email: 'mike.wilson@sportsschool.edu',
-    schedule: 'Monday to Friday, 3:00 PM - 6:00 PM'
+    name: coachName,
+    sports: [] as string[],
+    experience: null as string | null,
+    phone: null as string | null,
+    email: null as string | null,
+    schedule: null as string | null
   };
 
   return (
