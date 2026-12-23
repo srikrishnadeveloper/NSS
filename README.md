@@ -2,6 +2,8 @@
 
 An operations-center application for a national sports school: manage students, staff, sports, schedules, fees, attendance evidence and parent communication from one responsive web app. The interface uses a matchday operations visual system rather than the default scaffold theme.
 
+**Live deployment:** [nss-portal.appwrite.network](https://nss-portal.appwrite.network)
+
 ## Stack
 
 React + TypeScript + Vite, styled with Tailwind CSS and the shadcn/ui component set; stateless frontend prototype with an explicit browser continuity layer.
