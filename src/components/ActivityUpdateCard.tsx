@@ -7,7 +7,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Badge } from '@/components/ui/badge';
 import { Upload, X, Calendar, Plus } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
-import { getSharedActivities, shareActivity } from '@/lib/demo-store';
+import { getSharedActivities, shareActivity, localDateStamp } from '@/lib/demo-store';
 
 interface Activity {
   id: string;
@@ -24,7 +24,7 @@ interface SelectedPhoto {
   previewUrl: string;
 }
 
-const daysAgo = (days: number) => new Date(Date.now() - days * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+const daysAgo = (days: number) => localDateStamp(new Date(Date.now() - days * 24 * 60 * 60 * 1000));
 
 const ActivityUpdateCard = () => {
   const [selectedBatch, setSelectedBatch] = useState<string>('');

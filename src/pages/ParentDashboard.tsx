@@ -4,9 +4,9 @@ import { useNavigate } from 'react-router-dom';
 import ChildAttendanceCard from '@/components/ChildAttendanceCard';
 import CoachInfoCard from '@/components/CoachInfoCard';
 import PaymentCard from '@/components/PaymentCard';
-import { getActiveParentStudent, getAttendanceForStudent, getDemoPaymentLogs, getSharedActivities, isPaymentLogForStudent, clearActiveParentStudent } from '@/lib/demo-store';
+import { getActiveParentStudent, getAttendanceForStudent, getDemoPaymentLogs, getSharedActivities, isPaymentLogForStudent, clearActiveParentStudent, localDateStamp } from '@/lib/demo-store';
 
-const daysAgo = (days: number) => new Date(Date.now() - days * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+const daysAgo = (days: number) => localDateStamp(new Date(Date.now() - days * 24 * 60 * 60 * 1000));
 
 const fallbackAttendance = [
   {

@@ -312,7 +312,7 @@ export function markStudentPaymentPaid(studentName: string, method = 'Demo UPI p
     ? isPaymentLogForStudent(row, target)
     : row.studentName === studentName;
   const index = payments.findIndex(row => belongs(row) && row.status !== 'paid');
-  const today = new Date().toISOString().slice(0, 10);
+  const today = localDateStamp();
 
   if (index === -1) {
     if (payments.some(belongs)) return null;
@@ -427,7 +427,7 @@ export function saveAttendanceSubmission(
 ) {
   migrateContinuityIdentities();
   const now = new Date();
-  const date = now.toISOString().slice(0, 10);
+  const date = localDateStamp(now);
   const attribution = (coachName ?? '').trim() || 'School coaching staff';
   const incoming = rows.map((row, index): DemoAttendanceRecord => ({
     ...row,
@@ -459,11 +459,20 @@ export function shareActivity(input: { title: string; description: string; batch
     title: input.title,
     description: input.description,
     batch: input.batch,
-    date: now.toISOString().slice(0, 10),
+    date: localDateStamp(now),
     photos: input.photos,
     status: 'shared',
     submittedAt: now.toISOString(),
   };
   write(ACTIVITIES_KEY, [activity, ...getSharedActivities()]);
   return activity;
-}
+}// Business dates are the school's LOCAL day — UTC stamping mislabels everything
+// between local midnight and the UTC offset (5.5 hours of every Indian morning).
+export const localDateStamp = (d: Date = new Date()): string => {
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+};
+
+

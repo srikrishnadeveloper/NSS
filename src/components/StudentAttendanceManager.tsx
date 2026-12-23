@@ -3,7 +3,7 @@ import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Filter, Send } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
-import { getRegisteredStudents, getDemoAttendanceRecords, saveAttendanceSubmission } from '@/lib/demo-store';
+import { getRegisteredStudents, getDemoAttendanceRecords, saveAttendanceSubmission, localDateStamp } from '@/lib/demo-store';
 
 interface Student {
   id: string;
@@ -24,7 +24,7 @@ const statusOptions = [
 // a coach correcting a mistake otherwise sees every row back at 'present' while
 // parents already see the real statuses (surfaced by the browser verification lane).
 function withSubmittedStatuses<T extends { id: string; rollNumber: string; status: Student['status'] }>(roster: T[]): T[] {
-  const today = new Date().toISOString().slice(0, 10);
+  const today = localDateStamp();
   const submitted = getDemoAttendanceRecords().filter((record) => record.date === today);
   if (!submitted.length) return roster;
   return roster.map((student) => {
